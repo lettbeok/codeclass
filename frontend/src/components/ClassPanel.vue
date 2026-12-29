@@ -1,6 +1,7 @@
 <script setup>
 /* Выбранный класс: ученики с баллами, их правка и добавление. */
 import { computed, nextTick, ref, useTemplateRef } from "vue";
+import ClassTeachers from "./ClassTeachers.vue";
 import ErrorBox from "./ErrorBox.vue";
 import StudentRow from "./StudentRow.vue";
 import { teacher as api } from "@/api/teacher";
@@ -44,6 +45,10 @@ const toArchive = () => sure(`Убрать класс ${data.value.name} в ар
   say("Класс убран в архив.");
   emit("removed");
 });
+function left() {
+  say("Вы больше не ведёте этот класс.");
+  emit("removed");
+}
 </script>
 
 <template>
@@ -74,6 +79,7 @@ const toArchive = () => sure(`Убрать класс ${data.value.name} в ар
         <tbody><StudentRow v-for="s in data.students" :key="s.id" :student="s" :class-id="id" :classes="classes"
                            :tasks="data.tasks" :columns="data.tasks.length + 3" @changed="refresh" /></tbody></table></div>
     </section>
+    <ClassTeachers :school-class="data" @changed="refresh" @left="left" />
     <button type="button" class="btn second small" :disabled="busy" @click="toArchive">Убрать класс {{ data.name }} в архив</button>
   </template>
 </template>

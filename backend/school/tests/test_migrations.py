@@ -48,3 +48,13 @@ class MigrationTests(TransactionTestCase):
         a = new.get_model("school", "Attempt").objects.get()
         self.assertEqual((a.work.task_id, a.number, a.code, a.submitted_at), (done.pk, 3, "x", now))
         self.assertEqual((a.passed, a.total, a.auto_score, a.teacher_score, a.comment, a.max_score), (1, 2, 6, 8, "Хорошо", 10))
+
+    def test_teachers_keep_all_classes(self):
+        old = self.migrate("0005_archive_classes_students")
+        for name in "ab":
+            old.get_model("school", "Teacher").objects.create(username=name)
+        for name, archived_at in (("7А", None), ("6А", timezone.now())):
+            old.get_model("school", "SchoolClass").objects.create(name=name, archived_at=archived_at)
+
+        new = self.migrate("0006_class_teachers")
+        self.assertEqual([c.teachers.count() for c in new.get_model("school", "SchoolClass").objects.all()], [2, 2])

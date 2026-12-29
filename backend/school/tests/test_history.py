@@ -182,7 +182,7 @@ class PeopleArchiveTests(SchoolTestCase):
         self.assertEqual(self.post_json("/api/teacher/classes/", {"name": "7А"}).status_code, 200)
         self.assertIn("name", self.post_json("/api/teacher/classes/", {"name": "7А"}).json()["errors"])
         response = self.post_json(self.class_url + "restore/")
-        self.assertEqual((response.status_code, response.json()["error"]), (409, "Класс с таким названием уже есть."))
+        self.assertEqual((response.status_code, response.json()["error"]), (409, "Класс с таким названием уже есть. Его ведёт: teacher."))
         self.assertIsNotNone(SchoolClass.objects.get(pk=self.cls_a.pk).archived_at)
 
     def test_student_name_can_be_used_again(self):

@@ -2,6 +2,7 @@
 import random
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
@@ -21,16 +22,26 @@ class Teacher(User):
 
 class SchoolClass(Archivable):
     name = models.CharField("Название класса", max_length=20)
+    # Класс, его учеников и работы видят только эти учителя: selectors/access.py.
+    teachers = models.ManyToManyField(Teacher, related_name="classes", verbose_name="Учителя")
 
     class Meta:
         ordering = ["name"]
         # Имя занято, только пока класс не в архиве: в новом учебном году снова понадобится 7А.
         constraints = [models.UniqueConstraint(
-            fields=["name"], condition=models.Q(archived_at=None), name="unique_active_class",
-            violation_error_message="Класс с таким названием уже есть.")]
+            fields=["name"], condition=models.Q(archived_at=None), name="unique_active_class")]
 
     def __str__(self):
         return self.name
+
+    def validate_constraints(self, exclude=None):
+        """Занятый класс может быть не виден учителю, поэтому называем, у кого просить доступ."""
+        try:
+            super().validate_constraints(exclude)
+        except ValidationError as e:
+            same = SchoolClass.active().filter(name=self.name).exclude(pk=self.pk).first()
+            names = ", ".join(map(str, same.teachers.all())) if same else ""
+            raise ValidationError("Класс с таким названием уже есть." + (f" Его ведёт: {names}." if names else "")) from e
 
 
 def new_pin():

@@ -3,7 +3,7 @@ from .common import fail
 
 
 def not_found(request, exception=None):
-    return fail("Не найдено. Возможно, эту запись удалили или закрыли.", 404)
+    return fail("Не найдено. Возможно, эту запись убрали или у вас нет к ней доступа.", 404)
 
 
 def forbidden(request, exception=None):

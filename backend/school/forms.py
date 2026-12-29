@@ -3,6 +3,7 @@ from django.contrib.auth.forms import BaseUserCreationForm
 from django.db.models import Q
 
 from .models import SchoolClass, Student, Task, Teacher, TestCase, Topic, Work
+from .selectors.access import available
 
 
 class TeacherForm(BaseUserCreationForm):
@@ -18,8 +19,7 @@ class ClassForm(forms.ModelForm):
 
     def clean_name(self):
         name = self.cleaned_data["name"]
-        if SchoolClass.active().filter(name=name).exists():
-            raise forms.ValidationError("Такой класс уже есть.")
+        SchoolClass(name=name).validate_constraints()
         return name
 
 
@@ -30,9 +30,9 @@ class StudentForm(forms.ModelForm):
         model = Student
         fields = ["last_name", "first_name", "school_class", "pin"]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, teacher, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["school_class"].queryset = SchoolClass.active()
+        self.fields["school_class"].queryset = available(SchoolClass.active(), teacher)
 
     def _get_validation_exclusions(self):
         # Условие уникальности зависит от archived_at. Поля нет в форме, и без этого Django пропустит проверку.

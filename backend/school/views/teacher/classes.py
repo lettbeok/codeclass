@@ -5,30 +5,37 @@ from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_http_methods, require_POST
 
 from ... import serializers
-from ...auth import teacher_required
+from ...auth import get_teacher, teacher_required
 from ...forms import ClassForm, StudentForm
-from ...models import SchoolClass, Student
+from ...models import SchoolClass, Student, Teacher
 from ...selectors import works
+from ...selectors.access import available, colleagues
+from ...services import class_teachers
+from ...services.errors import ServiceError
 from ...services.roster import add_students
-from ..common import invalid, ok, read_json
+from ..common import fail, invalid, ok, read_json, to_int
+
+
+def _class(request, pk):
+    return get_object_or_404(available(SchoolClass.active(), get_teacher(request)), pk=pk)
 
 
 @require_http_methods(["GET", "POST"])
 @teacher_required
 def classes(request):
-    """Список классов и создание нового."""
+    """Свои классы и создание нового."""
     if request.method == "POST":
         form = ClassForm(read_json(request))
-        return ok(id=form.save().pk) if form.is_valid() else invalid(form)
+        return ok(id=class_teachers.create_class(form, get_teacher(request)).pk) if form.is_valid() else invalid(form)
     return JsonResponse({"classes": [
-        {**serializers.option(c), "students": c.n} for c in SchoolClass.active().annotate(
+        {**serializers.option(c), "students": c.n} for c in available(SchoolClass.active(), get_teacher(request)).annotate(
             n=Count("students", filter=Q(students__archived_at=None)))]})
 
 
 @require_http_methods(["GET", "DELETE"])
 @teacher_required
 def school_class(request, pk):
-    obj = get_object_or_404(SchoolClass.active(), pk=pk)
+    obj = _class(request, pk)
     if request.method == "DELETE":
         obj.archive()
         return ok()
@@ -37,7 +44,10 @@ def school_class(request, pk):
     def cell(work):
         return work and {"id": work.id, "score": work.score, "max_score": work.max_score, "checked": bool(work.checked_at)}
 
-    return JsonResponse({**serializers.option(obj), "tasks": [
+    me = get_teacher(request)
+    return JsonResponse({**serializers.option(obj), "teachers": [
+        {**serializers.option(t), "is_me": t == me} for t in obj.teachers.order_by("last_name", "first_name", "username")],
+        "colleagues": [serializers.option(t) for t in colleagues(obj)], "tasks": [
         {**serializers.option(t), "max_score": t.max_score, "is_archived": t.is_archived}
         for t in tasks], "students": [
         {**serializers.option(s), "last_name": s.last_name, "first_name": s.first_name, "pin": s.pin, "is_locked": s.is_locked, "works": [cell(w) for w in s.cells]}
@@ -46,19 +56,40 @@ def school_class(request, pk):
 
 @require_POST
 @teacher_required
+def teacher_add(request, pk):
+    """Открыть класс коллеге."""
+    obj = _class(request, pk)
+    obj.teachers.add(get_object_or_404(Teacher, pk=to_int(read_json(request).get("teacher")), is_active=True))
+    return ok()
+
+
+@require_http_methods(["DELETE"])
+@teacher_required
+def teacher_remove(request, pk, teacher_id):
+    """Убрать учителя из класса, в том числе себя."""
+    obj = _class(request, pk)
+    try:
+        class_teachers.remove_teacher(obj, get_object_or_404(obj.teachers, pk=teacher_id))
+    except ServiceError as e:
+        return fail(str(e), 409)
+    return ok()
+
+
+@require_POST
+@teacher_required
 def students_add(request, pk):
-    added, errors = add_students(get_object_or_404(SchoolClass.active(), pk=pk), str(read_json(request).get("names", "")))
+    added, errors = add_students(_class(request, pk), str(read_json(request).get("names", "")))
     return ok(added=added, errors=errors)
 
 
 @require_http_methods(["PUT", "DELETE"])
 @teacher_required
 def student(request, pk):
-    obj = get_object_or_404(Student.active(), pk=pk)
+    obj = get_object_or_404(available(Student.active(), get_teacher(request)), pk=pk)
     if request.method == "DELETE":
         obj.archive()
         return ok()
-    form = StudentForm(read_json(request), instance=obj)
+    form = StudentForm(read_json(request), instance=obj, teacher=get_teacher(request))
     if not form.is_valid():
         return invalid(form)
     obj = form.save(commit=False)

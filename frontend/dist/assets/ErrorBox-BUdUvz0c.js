@@ -1,1 +1,0 @@
-import{C as e,S as t,j as n,q as r}from"./index-BLwCmAUH.js";var i={key:0,class:`alert`,role:`alert`},a={__name:`ErrorBox`,props:{text:{type:String,default:``}},setup(a){return(o,s)=>a.text?(n(),e(`div`,i,r(a.text),1)):t(``,!0)}};export{a as t};

@@ -10,6 +10,7 @@ from ...forms import ReviewForm
 from ...models import SchoolClass, Work
 from ...selectors import activity
 from ...selectors import works as selectors
+from ...selectors.access import available
 from ...services import works as service
 from ...services.errors import NotReviewable
 from ..common import fail, invalid, ok, read_json, render_markdown, to_int
@@ -18,15 +19,20 @@ from ..common import fail, invalid, ok, read_json, render_markdown, to_int
 @require_GET
 @teacher_required
 def works(request):
-    items = selectors.for_review(to_int(request.GET.get("class", "")), request.GET.get("show") == "all")
+    teacher = get_teacher(request)
+    items = selectors.for_review(teacher, to_int(request.GET.get("class", "")), request.GET.get("show") == "all")
     return JsonResponse({"page": serializers.page(Paginator(items, 50).get_page(request.GET.get("page")), serializers.work_row),
-                         "classes": [serializers.option(c) for c in SchoolClass.active()]})
+                         "classes": [serializers.option(c) for c in available(SchoolClass.active(), teacher)]})
+
+
+def _works(request):
+    return available(Work.objects.all(), get_teacher(request))
 
 
 @require_http_methods(["GET", "PUT"])
 @teacher_required
 def work(request, pk):
-    obj = get_object_or_404(Work.objects.select_related("student__school_class", "task__topic"), pk=pk)
+    obj = get_object_or_404(_works(request).select_related("student__school_class", "task__topic"), pk=pk)
     if request.method == "PUT":
         form = ReviewForm(read_json(request), instance=obj)
         if not form.is_valid():
@@ -50,14 +56,14 @@ def work(request, pk):
 @require_POST
 @teacher_required
 def work_return(request, pk):
-    service.return_to_student(get_object_or_404(Work, pk=pk))
+    service.return_to_student(get_object_or_404(_works(request), pk=pk))
     return ok()
 
 
 @require_POST
 @teacher_required
 def work_recheck(request, pk):
-    obj = get_object_or_404(Work, pk=pk, submitted_at__isnull=False)
+    obj = get_object_or_404(_works(request), pk=pk, submitted_at__isnull=False)
     results, changed = service.recheck(obj, read_json(request).get("outputs"))
     return JsonResponse({"results": results, "passed": obj.passed, "total": obj.total, "score": obj.auto_score,
                          "changed": changed})

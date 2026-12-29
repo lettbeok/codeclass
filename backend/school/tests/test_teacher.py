@@ -100,7 +100,7 @@ class ClassTests(SchoolTestCase):
     def test_create_and_delete(self):
         pk = self.post_json("/api/teacher/classes/", {"name": "8А"}).json()["id"]
         again = self.post_json("/api/teacher/classes/", {"name": "8А"}).json()
-        self.assertEqual(again["errors"]["name"], ["Такой класс уже есть."])
+        self.assertEqual(again["errors"]["name"], ["Класс с таким названием уже есть. Его ведёт: teacher."])
         self.client.delete(f"/api/teacher/class/{pk}/")
         self.assertIsNotNone(SchoolClass.objects.get(name="8А").archived_at)
 

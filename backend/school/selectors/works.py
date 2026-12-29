@@ -2,6 +2,7 @@
 from django.db.models import Q
 
 from ..models import Student, Task, Work
+from .access import available
 
 
 def submitted():
@@ -18,9 +19,9 @@ def scores_of(student):
         "task__topic").order_by("-submitted_at")
 
 
-def for_review(class_id=None, show_all=False):
+def for_review(teacher, class_id=None, show_all=False):
     """Работы учеников из архива видны только среди всех работ."""
-    works = submitted() if show_all else pending().filter(student__in=Student.active())
+    works = available(submitted() if show_all else pending().filter(student__in=Student.active()), teacher)
     if class_id:
         works = works.filter(student__school_class_id=class_id)
     return works.select_related("student__school_class", "task__topic").order_by("-submitted_at")

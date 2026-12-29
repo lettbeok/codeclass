@@ -10,6 +10,8 @@ urlpatterns = [
     path("classes/", classes.classes),
     path("class/<int:pk>/", classes.school_class),
     path("class/<int:pk>/students/", classes.students_add),
+    path("class/<int:pk>/teachers/", classes.teacher_add),
+    path("class/<int:pk>/teachers/<int:teacher_id>/", classes.teacher_remove),
     path("student/<int:pk>/", classes.student),
     path("topics/", courses.topics),
     path("topic/new/", courses.topic_new),

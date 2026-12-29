@@ -16,3 +16,4 @@ class Command(BaseCommand):
         if not form.is_valid():
             raise CommandError("\n".join(e for errors in form.errors.values() for e in errors))
         self.stdout.write(self.style.SUCCESS(f"Учитель добавлен: {form.save()}"))
+        self.stdout.write("Он видит только свои классы: создаст их сам, или коллега откроет ему доступ на странице класса.")

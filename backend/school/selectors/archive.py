@@ -2,6 +2,7 @@
 from django.db.models import Count, Q
 
 from ..models import SchoolClass, Student, Task, Topic
+from .access import available
 
 
 def _count(name):
@@ -9,12 +10,12 @@ def _count(name):
     return Count(name, filter=Q(**{f"{name}__archived_at": None}))
 
 
-def classes():
-    return SchoolClass.archived().annotate(n=_count("students")).order_by("-archived_at")
+def classes(teacher):
+    return available(SchoolClass.archived(), teacher).annotate(n=_count("students")).order_by("-archived_at")
 
 
-def students():
-    return Student.archived().select_related("school_class").order_by("-archived_at")
+def students(teacher):
+    return available(Student.archived(), teacher).select_related("school_class").order_by("-archived_at")
 
 
 def topics():

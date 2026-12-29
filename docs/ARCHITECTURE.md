@@ -33,7 +33,7 @@ backend/
     auth.py          get_student, get_teacher; student_required, teacher_required: без входа ответ 401
     services/        действия, которые меняют данные, и правила сайта
     selectors/       чтение: выборки и сводки
-    management/      команда createteacher
+    management/      команды createteacher и shareclasses
     models/          таблицы: people, courses, works, activity
     tests/           тесты через HTTP
 ```
@@ -146,7 +146,19 @@ npm run build
 .venv\Scripts\python backend\manage.py createteacher
 ```
 
-Все учителя видят все классы: к учителю классы не привязаны.
+Учитель видит только свои классы: их учеников, работы, журнал действий и архив. Темы и задачи общие для всех, поэтому
+в форме темы перечислены все классы.
+
+- Кто создал класс, тот его и ведёт. На странице класса он открывает доступ коллегам. Главного учителя нет, у всех
+  учителей класса права одинаковые. Последнего учителя убрать нельзя.
+- На чужой класс, ученика или работу API отвечает 404. Проверку делает `selectors/access.py: available`: оборачивайте
+  в неё каждый запрос в `views/teacher/`. `tests/test_access.py` перебирает адреса из `openapi.py` и ловит пропущенные.
+- При обновлении старой базы все учителя получают все классы, как было раньше.
+- Если учитель уволился, его классы (и архивные тоже) передаёт команда. Без `--from` она передаёт классы без учителей:
+
+```powershell
+.venv\Scripts\python backend\manage.py shareclasses --to anna --from petr
+```
 
 Учитель это модель `Teacher` в `models/people.py`, она наследует `User` из Django. Логин, пароль и имя лежат в таблице
 пользователей, а новые поля учителя добавляйте в `Teacher`. Текущего учителя возвращает `auth.get_teacher(request)`:

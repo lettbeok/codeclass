@@ -47,7 +47,7 @@ async function removed() {
   <div class="head"><h1>Выбрать класс</h1><RouterLink class="btn second" :to="{ name: 'archive' }">Архив</RouterLink></div>
   <ErrorBox :text="error" />
   <template v-if="data">
-    <p v-if="!data.classes.length && !adding" class="muted">Классов пока нет. Создайте первый.</p>
+    <p v-if="!data.classes.length && !adding" class="muted">У вас пока нет классов. Создайте новый или попросите коллегу открыть вам доступ к своему.</p>
     <nav class="row class-list" aria-label="Классы">
       <RouterLink v-for="c in data.classes" :key="c.id" :to="link(c.id)" class="btn" :class="{ second: c.id !== selected }"
                   :aria-current="c.id === selected ? 'true' : null" @click="say('')">{{ c.name }}</RouterLink>

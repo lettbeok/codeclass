@@ -5,7 +5,7 @@ from django.urls import get_resolver
 from django.utils import timezone
 
 from school import openapi
-from school.models import Event, Work
+from school.models import Event, Teacher, Work
 from school.services.works import submit
 
 from .base import SchoolTestCase
@@ -102,6 +102,12 @@ class OpenApiTests(SchoolTestCase):
         self.call("post", "teacher/classes/", {"name": "8А"}, **none)
         self.call("post", "teacher/classes/", {"name": "8А"}, 400, **none)
         self.call("get", "teacher/class/{pk}/", **school_class)
+        colleague = Teacher.objects.create_user("colleague")
+        self.assertTrue(self.call("get", "teacher/class/{pk}/", **school_class)["colleagues"])
+        self.call("post", "teacher/class/{pk}/teachers/", {"teacher": colleague.pk}, **school_class)
+        for teacher, status in ((colleague, 200), (self.teacher, 409)):
+            self.call("delete", "teacher/class/{pk}/teachers/{teacher_id}/", status=status,
+                      ids={"pk": self.cls_a.pk, "teacher_id": teacher.pk})
         self.call("post", "teacher/class/{pk}/students/", {"names": "Ли Анна\nошибка"}, **school_class)
         self.call("put", "teacher/student/{pk}/", {"last_name": "А", "first_name": "Б", "school_class": self.cls_a.pk,
                                                  "pin": "1111"}, ids={"pk": self.student.pk})

@@ -19,6 +19,8 @@ class SchoolTestCase(TestCase):
         cls.other = Student.objects.create(
             school_class=cls.cls_b, last_name="Ким", first_name="Анна", pin="4321")
         cls.teacher = Teacher.objects.create_superuser("teacher", password="long-test-pass-1")
+        for school_class in (cls.cls_a, cls.cls_b):
+            school_class.teachers.add(cls.teacher)
         cls.topic = Topic.objects.create(title="Вывод", content="## Заголовок")
         cls.practice = cls.make_task("Сумма", Task.PRACTICE)
         cls.graded = cls.make_task("Контрольная", Task.GRADED)
