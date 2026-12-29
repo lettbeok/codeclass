@@ -19,13 +19,16 @@ SECRET_KEY = _key_file.read_text(encoding="utf-8").strip()
 DEBUG = os.environ.get("CODECLASS_DEBUG") == "1"   # только для разработки
 ALLOWED_HOSTS = ["*"]                 # сайт работает только в школьной сети
 
+# Приложение использует только те, что стоят в списке раньше него: проверяет tests/test_structure.py.
+LOCAL_APPS = ["core", "people", "courses", "activity", "works"]
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "whitenoise.runserver_nostatic",   # иначе runserver отдаёт Pyodide без CORS и Python в браузере не загружается
     "django.contrib.staticfiles",
-    "school",
+    "school",      # только история миграций: до разделения всё лежало здесь
+    *LOCAL_APPS,
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -54,7 +57,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
 ]
-CSRF_FAILURE_VIEW = "school.views.errors.csrf_failure"
+CSRF_FAILURE_VIEW = "core.views.errors.csrf_failure"
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True   # компьютеры в классе общие
 SECURE_CROSS_ORIGIN_OPENER_POLICY = None
 
@@ -92,5 +95,5 @@ LOGGING = {
         "level": "ERROR", "formatter": "plain", "encoding": "utf-8", "delay": True,
         "maxBytes": 1_000_000, "backupCount": 3,
     }},
-    "loggers": {name: {"handlers": ["errors"]} for name in ("django", "school")},
+    "loggers": {"django": {"handlers": ["errors"]}},
 }

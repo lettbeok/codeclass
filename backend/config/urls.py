@@ -1,11 +1,12 @@
+from django.conf import settings
 from django.urls import include, path, re_path
 
-from school.views import spa
+from core.views import spa
 
 urlpatterns = [
-    path("api/", include("school.urls")),
+    *[path("api/", include(f"{app}.urls")) for app in settings.LOCAL_APPS],
     re_path(r"^(?!api/|static/)", spa.index),     # все страницы рисует фронтенд
 ]
-handler403 = "school.views.errors.forbidden"
-handler404 = "school.views.errors.not_found"
-handler500 = "school.views.errors.server_error"
+handler403 = "core.views.errors.forbidden"
+handler404 = "core.views.errors.not_found"
+handler500 = "core.views.errors.server_error"

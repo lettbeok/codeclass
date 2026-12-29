@@ -1,4 +1,4 @@
-/* Запросы учителя. На бэкенде им соответствует school/urls/teacher.py. */
+/* Запросы учителя. На бэкенде им соответствуют teacher_views.py в приложениях. */
 import { http } from "./http";
 
 const url = path => "teacher/" + path;

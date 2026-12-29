@@ -1,4 +1,4 @@
-/* Запросы ученика. На бэкенде им соответствует school/urls/student.py. */
+/* Запросы ученика. На бэкенде им соответствуют student_views.py в приложениях. */
 import { http } from "./http";
 
 export const student = {
