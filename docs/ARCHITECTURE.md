@@ -25,8 +25,10 @@ backend/
       student/       access (что можно открыть), session (вход), pages (данные страниц), api (действия)
       teacher/       accounts, classes, courses, reviews, activity
       session.py     кто вошёл
+      docs.py        Swagger, только для разработки
       spa.py         отдаёт index.html фронтенда для всех адресов страниц
     serializers.py   объекты -> словари для JSON
+    openapi.py       описание API для Swagger
     forms.py         проверка присланных данных
     auth.py          get_student, get_teacher; student_required, teacher_required: без входа ответ 401
     services/        действия, которые меняют данные, и правила сайта
@@ -52,6 +54,7 @@ frontend/
   index.html, vite.config.js
   dist/              результат сборки, хранится в git
   vendor/pyodide/    Python для браузера, раздаётся как /static/vendor/pyodide/
+  vendor/swagger-ui/ страница Swagger (swagger-ui-dist 5.36.0), работает без интернета
   src/
     router.js        адреса страниц и кому они открыты
     api/             все запросы: http (общее), student, teacher
@@ -73,13 +76,17 @@ frontend/
 - 400 неверные данные, 401 нужно войти, 403 нет прав, 404 не найдено, 409 действие уже невозможно, 429 много попыток.
 - Время приходит в поясе школы, фронтенд показывает его без пересчёта.
 
+Все адреса с полями описаны в Swagger: http://localhost:8000/api/docs/, само описание в `/api/openapi.json`.
+Он открывается только при `CODECLASS_DEBUG=1`. Запросы оттуда настоящие, поэтому работайте с отдельной папкой данных.
+Описание лежит в `school/openapi.py`. Если добавить адрес, метод или поле ответа и не описать их там, тесты упадут.
+
 ## Куда добавлять новое
 
 | Задача | Бэкенд | Фронтенд |
 |---|---|---|
-| Новое поле | `models/`, `makemigrations`, `forms.py`, `serializers.py` | форма и страница, где оно видно |
+| Новое поле | `models/`, `makemigrations`, `forms.py`, `serializers.py`, `openapi.py` | форма и страница, где оно видно |
 | Новое правило | `services/` | показать ошибку, если нужно |
-| Новая страница | `selectors/`, `views/`, `urls/` | `api/`, `views/`, `router.js` |
+| Новая страница | `selectors/`, `views/`, `urls/`, `openapi.py` | `api/`, `views/`, `router.js` |
 
 ## Разработка
 
