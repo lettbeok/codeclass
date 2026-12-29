@@ -35,3 +35,8 @@ def fail(text, status=400):
 def invalid(form, **extra):
     """Ошибки формы: {"errors": {"поле": ["текст"], "__all__": [...]}}."""
     return JsonResponse({"error": "Не сохранено. Исправьте отмеченные поля.", "errors": form.errors, **extra}, status=400)
+
+
+def is_local(request):
+    """Запрос пришёл с компьютера, где запущен сайт."""
+    return request.META.get("REMOTE_ADDR") in ("127.0.0.1", "::1")

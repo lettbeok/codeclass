@@ -35,6 +35,8 @@ class SchoolClass(Archivable):
 
     class Meta:
         db_table = "school_schoolclass"
+        verbose_name = "Класс"
+        verbose_name_plural = "Классы"
         ordering = [Length("name"), "name"]      # 7А раньше, чем 10А
         # Имя занято, только пока класс не в архиве: в новом учебном году снова понадобится 7А.
         constraints = [models.UniqueConstraint(
@@ -69,11 +71,13 @@ class Student(Archivable):
     first_name = models.CharField("Имя", max_length=60)
     # Хранится открыто, чтобы учитель мог напомнить ПИН-код ученику.
     pin = models.CharField("ПИН-код", max_length=4, default=new_pin)
-    failed_logins = models.PositiveSmallIntegerField(default=0)
-    locked_until = models.DateTimeField(null=True, blank=True)
+    failed_logins = models.PositiveSmallIntegerField("Ошибок входа подряд", default=0)
+    locked_until = models.DateTimeField("Вход закрыт до", null=True, blank=True)
 
     class Meta:
         db_table = "school_student"
+        verbose_name = "Ученик"
+        verbose_name_plural = "Ученики"
         ordering = ["last_name", "first_name"]
         constraints = [models.UniqueConstraint(
             fields=["school_class", "last_name", "first_name"], condition=models.Q(archived_at=None),

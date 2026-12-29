@@ -22,9 +22,11 @@ ALLOWED_HOSTS = ["*"]                 # сайт работает только �
 # Приложение использует только те, что стоят в списке раньше него: проверяет core/tests/test_structure.py.
 LOCAL_APPS = ["core", "people", "courses", "activity", "works"]
 INSTALLED_APPS = [
+    "config.apps.AdminConfig",         # /admin/, см. config/admin.py
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
+    "django.contrib.messages",
     "whitenoise.runserver_nostatic",   # иначе runserver отдаёт Pyodide без CORS и Python в браузере не загружается
     "django.contrib.staticfiles",
     "school",      # только история миграций: до разделения всё лежало здесь
@@ -37,9 +39,19 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
+TEMPLATES = [{      # нужны только админке, остальные страницы рисует фронтенд
+    "BACKEND": "django.template.backends.django.DjangoTemplates",
+    "APP_DIRS": True,
+    "OPTIONS": {"context_processors": [
+        "django.template.context_processors.request",
+        "django.contrib.auth.context_processors.auth",
+        "django.contrib.messages.context_processors.messages",
+    ]},
+}]
 WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASES = {"default": {

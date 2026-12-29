@@ -15,11 +15,11 @@ class Event(models.Model):
     AWAY = (TAB, WINDOW, CLOSE)
 
     uuid = models.UUIDField(unique=True)
-    student = models.ForeignKey(Student, models.CASCADE, related_name="events")
-    topic = models.ForeignKey(Topic, models.CASCADE, null=True, blank=True)
-    task = models.ForeignKey(Task, models.CASCADE, null=True, blank=True)
-    kind = models.CharField(max_length=10, choices=KINDS)
-    started_at = models.DateTimeField(db_index=True)
+    student = models.ForeignKey(Student, models.CASCADE, related_name="events", verbose_name="Ученик")
+    topic = models.ForeignKey(Topic, models.CASCADE, null=True, blank=True, verbose_name="Тема")
+    task = models.ForeignKey(Task, models.CASCADE, null=True, blank=True, verbose_name="Задача")
+    kind = models.CharField("Действие", max_length=10, choices=KINDS)
+    started_at = models.DateTimeField("Время", db_index=True)
     duration = models.FloatField("Длительность, секунд", null=True, blank=True)
     text = models.TextField("Текст", blank=True)
     length = models.PositiveIntegerField("Символов", default=0)
@@ -27,7 +27,12 @@ class Event(models.Model):
 
     class Meta:
         db_table = "school_event"
+        verbose_name = "Действие"
+        verbose_name_plural = "Действия"
         ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"{self.get_kind_display()}: {self.student}"
 
     @property
     def is_away(self):

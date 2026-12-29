@@ -18,6 +18,8 @@ class Topic(Archivable):
 
     class Meta:
         db_table = "school_topic"
+        verbose_name = "Тема"
+        verbose_name_plural = "Темы"
         ordering = ["order", "id"]
 
     def __str__(self):
@@ -35,7 +37,7 @@ class Task(Archivable):
     PRACTICE, GRADED = "practice", "graded"
     KINDS = [(PRACTICE, "Упражнение"), (GRADED, "На оценивание")]
 
-    topic = models.ForeignKey(Topic, models.CASCADE, related_name="tasks")
+    topic = models.ForeignKey(Topic, models.CASCADE, related_name="tasks", verbose_name="Тема")
     kind = models.CharField("Вид задания", max_length=10, choices=KINDS, default=PRACTICE)
     title = models.CharField("Название", max_length=150)
     order = models.PositiveIntegerField("Номер по порядку", default=1)
@@ -48,6 +50,8 @@ class Task(Archivable):
 
     class Meta:
         db_table = "school_task"
+        verbose_name = "Задача"
+        verbose_name_plural = "Задачи"
         ordering = ["order", "id"]
 
     def __str__(self):
@@ -59,11 +63,16 @@ class Task(Archivable):
 
 
 class TestCase(models.Model):
-    task = models.ForeignKey(Task, models.CASCADE, related_name="tests")
+    task = models.ForeignKey(Task, models.CASCADE, related_name="tests", verbose_name="Задача")
     stdin = models.TextField("Входные данные", blank=True)
     expected = models.TextField("Ожидаемый вывод")
     is_hidden = models.BooleanField("Скрытый", default=False)
 
     class Meta:
         db_table = "school_testcase"
+        verbose_name = "Тест"
+        verbose_name_plural = "Тесты"
         ordering = ["id"]
+
+    def __str__(self):
+        return f"Тест {self.pk}: {self.task}"

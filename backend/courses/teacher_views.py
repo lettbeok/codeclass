@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from core.http import fail, invalid, ok, read_json
+from core.http import fail, invalid, is_local, ok, read_json
 from core.serializers import moment, option
 from people.auth import get_teacher, teacher_required
 from people.forms import TeacherForm
@@ -25,7 +25,7 @@ def setup(request):
     """Создание первого учителя. Доступно только на компьютере, где запущен сайт."""
     if is_configured():
         return fail("Учётная запись учителя уже создана.", 409)
-    if request.META.get("REMOTE_ADDR") not in ("127.0.0.1", "::1"):
+    if not is_local(request):
         return fail("Первую учётную запись можно создать только на компьютере, где запущен сайт.", 403)
     form = TeacherForm(read_json(request))
     if not form.is_valid():

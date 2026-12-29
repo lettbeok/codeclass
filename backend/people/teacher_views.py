@@ -1,5 +1,5 @@
 """Вход учителя, классы и ученики. DELETE убирает в архив, вернуть запись можно через restore.
-Добавить ещё одного учителя через сайт нельзя, только командой createteacher на сервере."""
+Добавить ещё одного учителя через сайт нельзя, только в админке или командой createteacher на сервере."""
 from django.contrib import auth
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
