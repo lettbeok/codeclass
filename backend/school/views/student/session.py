@@ -12,12 +12,12 @@ from ..common import fail, ok, read_json, to_int
 @require_GET
 def classes(request):
     """Открыто без входа, как и список учеников: по ним ученик выбирает себя."""
-    return JsonResponse({"classes": [serializers.option(c) for c in SchoolClass.objects.all()]})
+    return JsonResponse({"classes": [serializers.option(c) for c in SchoolClass.active()]})
 
 
 @require_GET
 def students_of_class(request, class_id):
-    students = Student.objects.filter(school_class_id=class_id)
+    students = Student.active().filter(school_class_id=class_id)
     return JsonResponse({"students": [serializers.option(s) for s in students]})
 
 

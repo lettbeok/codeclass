@@ -124,10 +124,11 @@ class OpenApiTests(SchoolTestCase):
         self.call("post", "teacher/work/{pk}/return/", **ids)
         self.call("put", "teacher/work/{pk}/", {"teacher_score": 7}, 409, **ids)
         self.call("get", "teacher/work/{pk}/", status=404, ids={"pk": 0})
-        for url, item in (("teacher/task/{pk}/", task), ("teacher/topic/{pk}/", topic)):
+        for url, item in (("teacher/task/{pk}/", task), ("teacher/topic/{pk}/", topic),
+                          ("teacher/student/{pk}/", {"ids": {"pk": self.student.pk}}), ("teacher/class/{pk}/", school_class)):
             self.call("delete", url, **item)
             archive = self.call("get", "teacher/archive/", **none)
-            self.assertEqual(len(archive["tasks"]) + len(archive["topics"]), 1)
+            self.assertEqual(sum(map(len, archive.values())), 1)
             self.call("post", url + "restore/", **item)
         self.call("post", "teacher/logout/", **none)
 

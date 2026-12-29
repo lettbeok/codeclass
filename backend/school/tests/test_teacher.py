@@ -102,7 +102,7 @@ class ClassTests(SchoolTestCase):
         again = self.post_json("/api/teacher/classes/", {"name": "8А"}).json()
         self.assertEqual(again["errors"]["name"], ["Такой класс уже есть."])
         self.client.delete(f"/api/teacher/class/{pk}/")
-        self.assertFalse(SchoolClass.objects.filter(name="8А").exists())
+        self.assertIsNotNone(SchoolClass.objects.get(name="8А").archived_at)
 
     def test_add_students(self):
         names = "Петров Иван 0007\nСидоров\nИВАНОВ пётр\nЛи Анна Мария\nОрлов Олег 12345\n\n"
@@ -127,7 +127,7 @@ class ClassTests(SchoolTestCase):
 
     def test_delete_student(self):
         self.client.delete(f"/api/teacher/student/{self.student.pk}/")
-        self.assertFalse(Student.objects.filter(pk=self.student.pk).exists())
+        self.assertIsNotNone(Student.objects.get(pk=self.student.pk).archived_at)
 
 
 class CourseTests(SchoolTestCase):

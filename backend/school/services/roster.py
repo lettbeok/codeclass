@@ -5,7 +5,7 @@ from ..models import Student, new_pin
 def add_students(school_class, text):
     """Добавляет учеников из списка «Фамилия Имя [ПИН]», по одному на строке.
     Возвращает число добавленных и список ошибок; верные строки сохраняются, даже если есть ошибки."""
-    existing = {(s.last_name.lower(), s.first_name.lower()) for s in school_class.students.all()}
+    existing = {(s.last_name.lower(), s.first_name.lower()) for s in school_class.students.filter(archived_at=None)}
     added, errors = [], []
     for line in text.splitlines():
         parts = line.split()

@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import BaseUserCreationForm
+from django.db.models import Q
 
 from .models import SchoolClass, Student, Task, Teacher, TestCase, Topic, Work
 
@@ -14,7 +15,12 @@ class ClassForm(forms.ModelForm):
     class Meta:
         model = SchoolClass
         fields = ["name"]
-        error_messages = {"name": {"unique": "Такой класс уже есть."}}
+
+    def clean_name(self):
+        name = self.cleaned_data["name"]
+        if SchoolClass.active().filter(name=name).exists():
+            raise forms.ValidationError("Такой класс уже есть.")
+        return name
 
 
 class StudentForm(forms.ModelForm):
@@ -24,6 +30,22 @@ class StudentForm(forms.ModelForm):
         model = Student
         fields = ["last_name", "first_name", "school_class", "pin"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["school_class"].queryset = SchoolClass.active()
+
+    def _get_validation_exclusions(self):
+        # Условие уникальности зависит от archived_at. Поля нет в форме, и без этого Django пропустит проверку.
+        return super()._get_validation_exclusions() - {"archived_at"}
+
+
+def form_classes(topic):
+    """Классы, которые можно отметить у темы. Уже отмеченный архивный остаётся, иначе он незаметно пропадёт."""
+    query = Q(archived_at=None)
+    if topic.pk:
+        query |= Q(pk__in=topic.classes.all())
+    return SchoolClass.objects.filter(query)
+
 
 class TopicForm(forms.ModelForm):
     class Meta:
@@ -31,6 +53,10 @@ class TopicForm(forms.ModelForm):
         fields = ["title", "order", "content", "classes", "is_published"]
         widgets = {"content": forms.Textarea(attrs={"rows": 22, "class": "mono"}),
                    "classes": forms.CheckboxSelectMultiple}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["classes"].queryset = form_classes(self.instance)
 
 
 class TaskForm(forms.ModelForm):

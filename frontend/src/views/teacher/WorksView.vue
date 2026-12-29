@@ -30,7 +30,7 @@ const apply = () => router.push({ query: { class: classId.value || undefined, sh
       <thead><tr><th>Ученик</th><th>Класс</th><th>Задача</th><th>Сдано</th><th>Тесты</th><th>Балл</th></tr></thead>
       <tbody>
         <tr v-for="w in data.page.items" :key="w.id">
-          <td><RouterLink :to="{ name: 'work', params: { id: w.id } }">{{ w.student }}</RouterLink></td>
+          <td><RouterLink :to="{ name: 'work', params: { id: w.id } }">{{ w.student }}</RouterLink>{{ " " }}<span v-if="w.student_archived" class="tag">В архиве</span></td>
           <td>{{ w.school_class }}</td><td>{{ w.task }}</td><td>{{ dateTime(w.submitted_at) }}</td>
           <td>{{ w.total ? `${w.passed} из ${w.total}` : "нет" }}</td>
           <td><span v-if="w.is_graded" class="tag" :class="w.checked ? 'ok' : 'warn'">{{ w.score == null ? "без балла" : `${w.score} из ${w.max_score}` }}</span>

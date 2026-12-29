@@ -11,7 +11,7 @@ LOGIN_AGAIN = "Войдите на сайт заново."
 def get_student(request):
     if not hasattr(request, "_student"):
         pk = request.session.get("student_id")
-        request._student = Student.objects.select_related("school_class").filter(pk=pk).first() if pk else None
+        request._student = Student.active().select_related("school_class").filter(pk=pk).first() if pk else None
     return request._student
 
 

@@ -1,6 +1,7 @@
 from django.urls import path
 
-from ..views.teacher import accounts, activity, classes, courses, reviews
+from ..models import SchoolClass, Student, Task, Topic
+from ..views.teacher import accounts, activity, archive, classes, courses, reviews
 
 urlpatterns = [
     path("setup/", accounts.setup),
@@ -15,9 +16,11 @@ urlpatterns = [
     path("topic/<int:pk>/", courses.topic),
     path("topic/<int:topic_id>/task/new/", courses.task_new),
     path("task/<int:pk>/", courses.task),
-    path("archive/", courses.archive),
-    path("topic/<int:pk>/restore/", courses.topic_restore),
-    path("task/<int:pk>/restore/", courses.task_restore),
+    path("archive/", archive.archive),
+    path("class/<int:pk>/restore/", archive.restore, {"model": SchoolClass}),
+    path("student/<int:pk>/restore/", archive.restore, {"model": Student}),
+    path("topic/<int:pk>/restore/", archive.restore, {"model": Topic}),
+    path("task/<int:pk>/restore/", archive.restore, {"model": Task}),
     path("works/", reviews.works),
     path("work/<int:pk>/", reviews.work),
     path("work/<int:pk>/return/", reviews.work_return),

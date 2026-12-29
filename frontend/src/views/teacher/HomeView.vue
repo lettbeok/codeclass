@@ -38,13 +38,13 @@ const add = () => send(async () => {
 });
 async function removed() {
   localStorage.removeItem(LAST);
+  await reload();                     // сначала список без этого класса, иначе страница снова его откроет
   await router.replace({ name: "teacher" });
-  await reload();
 }
 </script>
 
 <template>
-  <h1>Выбрать класс</h1>
+  <div class="head"><h1>Выбрать класс</h1><RouterLink class="btn second" :to="{ name: 'archive' }">Архив</RouterLink></div>
   <ErrorBox :text="error" />
   <template v-if="data">
     <p v-if="!data.classes.length && !adding" class="muted">Классов пока нет. Создайте первый.</p>

@@ -12,7 +12,7 @@ setTitle("Первый запуск");
 async function save(form) {
   await api.setup(form);
   await loadSession();
-  sayNext("Готово. Создайте первый класс. В «Темах» уже есть пример, его можно изменить или удалить.");
+  sayNext("Готово. Создайте первый класс. В «Темах» уже есть пример, его можно изменить или убрать в архив.");
   router.push({ name: "teacher" });
 }
 </script>

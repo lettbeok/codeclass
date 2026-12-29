@@ -52,7 +52,7 @@ OUTPUTS = {
 OPTION = obj(id=INT, name=STR)
 WORK_STATE = obj(submitted_at=null(TIME), checked=BOOL, score=null(INT), max_score=INT, passed=INT, total=INT, is_solved=BOOL,
                  comment=note(STR, "Пусто, пока учитель не проверил работу"))
-WORK_ROW = obj(id=INT, student=STR, school_class=STR, task=STR, is_graded=BOOL, submitted_at=null(TIME),
+WORK_ROW = obj(id=INT, student=STR, student_archived=BOOL, school_class=STR, task=STR, is_graded=BOOL, submitted_at=null(TIME),
                passed=INT, total=INT, score=null(INT), max_score=INT, checked=BOOL)
 EVENT = obj(id=INT, kind=enum("copy", "cut", "paste", "tab", "window", "close"), kind_label=STR, started_at=TIME,
             is_away=BOOL, is_suspicious=note(BOOL, "Вставка текста не с этого сайта"), duration_text=STR,
@@ -121,9 +121,9 @@ def _json(text, schema):
     return {"description": text, "content": {"application/json": {"schema": schema}}}
 
 
-LOGIN, LEARN, ACCOUNT, CLASSES, COURSES, REVIEW, LOG = (
+LOGIN, LEARN, ACCOUNT, CLASSES, COURSES, ARCHIVE, REVIEW, LOG = (
     "Ученик: вход", "Ученик: темы и задачи", "Учитель: вход", "Учитель: классы и ученики",
-    "Учитель: темы и задачи", "Учитель: проверка работ", "Журнал действий")
+    "Учитель: темы и задачи", "Учитель: архив", "Учитель: проверка работ", "Журнал действий")
 CODE = note(STR, "Код программы", example="print(int(input()) + int(input()))")
 CLASS_ID, PAGE = ("class", INT), ("page", INT)
 
@@ -184,7 +184,7 @@ PATHS = {
             OPTION, last_name=STR, first_name=STR, pin=STR, is_locked=BOOL,
             works=note(arr(null(obj(id=INT, score=null(INT), max_score=INT, checked=BOOL))), "В том же порядке, что tasks")))),
             errors=[404]),
-        "delete": op(CLASSES, "Удалить класс вместе с учениками и работами", TEACHER, ref("Ok"), errors=[404])},
+        "delete": op(CLASSES, "Убрать класс в архив вместе с учениками, работы остаются", TEACHER, ref("Ok"), errors=[404])},
     "teacher/class/{pk}/students/": {"post": op(
         CLASSES, "Добавить учеников списком", TEACHER, ok(added=INT, errors=arr(STR)),
         obj(names=note(STR, "«Фамилия Имя [ПИН]», по одному на строке", example="Иванов Пётр 1234\nКим Анна")),
@@ -193,7 +193,7 @@ PATHS = {
         "put": op(CLASSES, "Изменить ученика и снять блокировку входа", TEACHER, ok(school_class=INT),
                   obj(last_name=STR, first_name=STR, school_class=INT, pin=note(STR, "4 цифры")),
                   errors=[404], form=True),
-        "delete": op(CLASSES, "Удалить ученика вместе с работами", TEACHER, ref("Ok"), errors=[404])},
+        "delete": op(CLASSES, "Убрать ученика в архив, работы остаются", TEACHER, ref("Ok"), errors=[404])},
     "teacher/topics/": {"get": op(COURSES, "Все темы", TEACHER, obj(topics=arr(obj(
         id=INT, title=STR, order=INT, is_published=BOOL, classes=arr(STR), tasks=arr(ref("TaskRow"))))))},
     "teacher/topic/new/": {
@@ -211,11 +211,18 @@ PATHS = {
         "put": op(COURSES, "Сохранить задачу и её тесты", TEACHER, ref("Saved"), ref("TaskInput"),
                   errors=[404], form=True),
         "delete": op(COURSES, "Убрать задачу в архив, работы остаются", TEACHER, ref("Ok"), errors=[404])},
-    "teacher/archive/": {"get": op(COURSES, "Архив тем и задач", TEACHER, obj(
+    "teacher/archive/": {"get": op(ARCHIVE, "Всё, что можно вернуть из архива", TEACHER, obj(
+        classes=arr(extend(OPTION, archived_at=TIME, students=note(INT, "Сколько учеников вернётся вместе с классом"))),
+        students=arr(extend(OPTION, archived_at=TIME, school_class=STR)),
         topics=arr(extend(OPTION, archived_at=TIME, tasks=note(INT, "Сколько задач вернётся вместе с темой"))),
         tasks=arr(extend(OPTION, archived_at=TIME, topic=STR))))},
-    "teacher/topic/{pk}/restore/": {"post": op(COURSES, "Вернуть тему из архива", TEACHER, ref("Ok"), errors=[404])},
-    "teacher/task/{pk}/restore/": {"post": op(COURSES, "Вернуть задачу из архива", TEACHER, ref("Ok"), errors=[404])},
+    "teacher/class/{pk}/restore/": {"post": op(ARCHIVE, "Вернуть класс вместе с учениками. 409: название занято", TEACHER,
+                                               ref("Ok"), errors=[404, 409])},
+    "teacher/student/{pk}/restore/": {"post": op(ARCHIVE, "Вернуть ученика. 409: в классе есть такой же", TEACHER,
+                                                 ref("Ok"), errors=[404, 409])},
+    "teacher/topic/{pk}/restore/": {"post": op(ARCHIVE, "Вернуть тему вместе с задачами", TEACHER, ref("Ok"),
+                                               errors=[404])},
+    "teacher/task/{pk}/restore/": {"post": op(ARCHIVE, "Вернуть задачу", TEACHER, ref("Ok"), errors=[404])},
     "teacher/works/": {"get": op(REVIEW, "Сданные работы", TEACHER, obj(
         page=page(ref("WorkRow")), classes=arr(ref("Option"))),
         query=[CLASS_ID, ("show", note(enum("all"), "all: вместе с проверенными и упражнениями")), PAGE])},
@@ -256,7 +263,7 @@ def build():
     return {
         "openapi": "3.1.0",
         "info": {"title": "CodeClass API", "version": "1.0", "description": DESCRIPTION},
-        "tags": [{"name": t} for t in (LOGIN, LEARN, ACCOUNT, CLASSES, COURSES, REVIEW, LOG)],
+        "tags": [{"name": t} for t in (LOGIN, LEARN, ACCOUNT, CLASSES, COURSES, ARCHIVE, REVIEW, LOG)],
         "paths": paths,
         "components": {
             "schemas": SCHEMAS,

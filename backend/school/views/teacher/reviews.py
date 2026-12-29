@@ -20,7 +20,7 @@ from ..common import fail, invalid, ok, read_json, render_markdown, to_int
 def works(request):
     items = selectors.for_review(to_int(request.GET.get("class", "")), request.GET.get("show") == "all")
     return JsonResponse({"page": serializers.page(Paginator(items, 50).get_page(request.GET.get("page")), serializers.work_row),
-                         "classes": [serializers.option(c) for c in SchoolClass.objects.all()]})
+                         "classes": [serializers.option(c) for c in SchoolClass.active()]})
 
 
 @require_http_methods(["GET", "PUT"])

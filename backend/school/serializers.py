@@ -12,6 +12,11 @@ def option(obj):
     return {"id": obj.id, "name": str(obj)}
 
 
+def class_option(obj):
+    """Класс у темы. Архивный подписан: иначе непонятно, почему тему никто не видит."""
+    return {"id": obj.id, "name": f"{obj} (в архиве)" if obj.is_archived else str(obj)}
+
+
 def student(obj):
     return {"id": obj.id, "name": str(obj), "school_class": str(obj.school_class)}
 
@@ -38,6 +43,7 @@ def work_state(work):
 def work_row(work):
     """Строка в списках учителя."""
     return {"id": work.id, "student": str(work.student), "school_class": str(work.student.school_class),
+            "student_archived": work.student.is_archived,
             "task": work.task.title, "is_graded": work.task.is_graded, "submitted_at": moment(work.submitted_at),
             "passed": work.passed, "total": work.total, "score": work.score, "max_score": work.max_score,
             "checked": bool(work.checked_at)}

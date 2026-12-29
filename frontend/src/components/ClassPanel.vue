@@ -39,9 +39,9 @@ const add = () => send(async () => {
   opened.value = errors.length > 0;
   await refresh(added ? `Добавлено учеников: ${added}.` : "");
 });
-const remove = () => sure(`Удалить класс ${data.value.name} вместе со всеми учениками, работами и баллами? Вернуть их будет нельзя.`) && send(async () => {
-  await api.deleteClass(props.id);
-  say("Класс удалён.");
+const toArchive = () => sure(`Убрать класс ${data.value.name} в архив? Его ученики не смогут войти на сайт. Работы и баллы сохранятся.`) && send(async () => {
+  await api.archiveClass(props.id);
+  say("Класс убран в архив.");
   emit("removed");
 });
 </script>
@@ -74,6 +74,6 @@ const remove = () => sure(`Удалить класс ${data.value.name} вмес
         <tbody><StudentRow v-for="s in data.students" :key="s.id" :student="s" :class-id="id" :classes="classes"
                            :tasks="data.tasks" :columns="data.tasks.length + 3" @changed="refresh" /></tbody></table></div>
     </section>
-    <button type="button" class="btn danger small" :disabled="busy" @click="remove">Удалить класс {{ data.name }}</button>
+    <button type="button" class="btn second small" :disabled="busy" @click="toArchive">Убрать класс {{ data.name }} в архив</button>
   </template>
 </template>

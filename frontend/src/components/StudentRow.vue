@@ -21,9 +21,9 @@ const save = () => send(async () => {
   form.value = null;
   emit("changed", "Сохранено.");
 });
-const remove = () => sure(`Удалить ученика (${props.student.name}) вместе с работами и баллами? Вернуть их будет нельзя.`) && send(async () => {
-  await api.deleteStudent(props.student.id);
-  emit("changed", "Ученик удалён.");
+const toArchive = () => sure(`Убрать ученика в архив (${props.student.name})? Он не сможет войти на сайт. Работы и баллы сохранятся.`) && send(async () => {
+  await api.archiveStudent(props.student.id);
+  emit("changed", "Ученик убран в архив.");
 });
 /** Шкалу пишем, только если она не та, что сейчас у задачи (её меняли после сдачи). */
 const scoreText = (w, task) => w.max_score === task.max_score ? `${w.score}` : `${w.score} из ${w.max_score}`;
@@ -50,7 +50,7 @@ const messages = () => Object.values(errors.value).flat().join(" ") || error.val
         <option v-for="c in classes" :key="c.id" :value="c.id">{{ c.name }}</option></select></label>
       <button class="btn small" :disabled="busy">Сохранить</button>
       <button type="button" class="btn second small" :disabled="busy" @click="form = null">Отмена</button>
-      <button type="button" class="btn danger small" :disabled="busy" @click="remove">Удалить</button>
+      <button type="button" class="btn second small" :disabled="busy" @click="toArchive">В архив</button>
     </form>
     <div v-if="messages()" class="error" role="alert">{{ messages() }}</div>
     <div v-if="student.is_locked" class="help">После сохранения ученик снова сможет войти.</div>

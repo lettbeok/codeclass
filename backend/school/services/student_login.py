@@ -22,7 +22,7 @@ def check_pin(student_id, pin):
 
 @transaction.atomic
 def _check_pin(student_id, pin):
-    student = Student.objects.filter(pk=student_id).first() if student_id else None
+    student = Student.active().filter(pk=student_id).first() if student_id else None
     if student is None:
         return None, "Выберите класс и свою фамилию."
     if student.is_locked:

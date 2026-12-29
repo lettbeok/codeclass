@@ -2,11 +2,11 @@
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods
 
 from ... import serializers
 from ...auth import teacher_required
-from ...forms import TaskForm, TopicForm, build_test_formset
+from ...forms import TaskForm, TopicForm, build_test_formset, form_classes
 from ...models import SchoolClass, Task, Topic
 from ...selectors import courses as selectors
 from ..common import invalid, ok, read_json
@@ -17,7 +17,7 @@ from ..common import invalid, ok, read_json
 def topics(request):
     return JsonResponse({"topics": [
         {"id": t.id, "title": t.title, "order": t.order, "is_published": t.is_published,
-         "classes": [str(c) for c in t.classes.all()], "tasks": [serializers.task_row(x) for x in t.tasks.all()]}
+         "classes": [serializers.class_option(c)["name"] for c in t.classes.all()], "tasks": [serializers.task_row(x) for x in t.tasks.all()]}
         for t in selectors.topics_with_tasks()]})
 
 
@@ -26,25 +26,25 @@ def topics(request):
 def topic_new(request):
     if request.method == "POST":
         return _save_topic(request, None)
-    return _topic_page({"id": None, "title": "", "order": selectors.next_order(selectors.active_topics()), "content": "",
-                        "classes": [], "is_published": True}, [])
+    return _topic_page({"id": None, "title": "", "order": selectors.next_order(Topic.active()), "content": "",
+                        "classes": [], "is_published": True}, [], SchoolClass.active())
 
 
 @require_http_methods(["GET", "PUT", "DELETE"])
 @teacher_required
 def topic(request, pk):
-    obj = get_object_or_404(selectors.active_topics(), pk=pk)
+    obj = get_object_or_404(Topic.active(), pk=pk)
     if request.method == "DELETE":
         obj.archive()
         return ok()
     if request.method == "PUT":
         return _save_topic(request, obj)
-    return _topic_page(serializers.topic_form(obj), obj.tasks.filter(archived_at=None))
+    return _topic_page(serializers.topic_form(obj), obj.tasks.filter(archived_at=None), form_classes(obj))
 
 
-def _topic_page(form, tasks):
+def _topic_page(form, tasks, classes):
     return JsonResponse({"topic": form, "tasks": [serializers.task_row(t) for t in tasks],
-                         "classes": [serializers.option(c) for c in SchoolClass.objects.all()]})
+                         "classes": [serializers.class_option(c) for c in classes]})
 
 
 def _save_topic(request, obj):
@@ -55,7 +55,7 @@ def _save_topic(request, obj):
 @require_http_methods(["GET", "POST"])
 @teacher_required
 def task_new(request, topic_id):
-    topic = get_object_or_404(selectors.active_topics(), pk=topic_id)
+    topic = get_object_or_404(Topic.active(), pk=topic_id)
     if request.method == "POST":
         return _save_task(request, topic, None)
     empty = Task(topic=topic, order=selectors.next_order(topic.tasks.filter(archived_at=None)))
@@ -67,7 +67,7 @@ def task_new(request, topic_id):
 @require_http_methods(["GET", "PUT", "DELETE"])
 @teacher_required
 def task(request, pk):
-    obj = get_object_or_404(selectors.active_tasks().select_related("topic"), pk=pk)
+    obj = get_object_or_404(Task.active().select_related("topic"), pk=pk)
     if request.method == "DELETE":
         obj.archive()
         return ok()
@@ -94,28 +94,3 @@ def _save_task(request, topic, obj):
         tests.instance = task
         tests.save()
     return ok(id=task.pk)
-
-
-@require_GET
-@teacher_required
-def archive(request):
-    topics, tasks = selectors.archive()
-    return JsonResponse({
-        "topics": [{**serializers.option(t), "archived_at": serializers.moment(t.archived_at), "tasks": t.n}
-                   for t in topics],
-        "tasks": [{**serializers.option(t), "archived_at": serializers.moment(t.archived_at), "topic": t.topic.title}
-                  for t in tasks]})
-
-
-@require_POST
-@teacher_required
-def topic_restore(request, pk):
-    get_object_or_404(Topic.objects.exclude(archived_at=None), pk=pk).restore()
-    return ok()
-
-
-@require_POST
-@teacher_required
-def task_restore(request, pk):
-    get_object_or_404(selectors.archived_tasks(), pk=pk).restore()
-    return ok()

@@ -2,25 +2,9 @@
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
-from django.utils import timezone
 
+from .archive import Archivable
 from .people import SchoolClass
-
-
-class Archivable(models.Model):
-    """Вместо удаления запись убирают в архив: работы и баллы учеников остаются."""
-    archived_at = models.DateTimeField("В архиве с", null=True, blank=True)
-
-    class Meta:
-        abstract = True
-
-    def archive(self):
-        self.archived_at = timezone.now()
-        self.save(update_fields=["archived_at"])
-
-    def restore(self):
-        self.archived_at = None
-        self.save(update_fields=["archived_at"])
 
 
 class Topic(Archivable):
@@ -38,11 +22,12 @@ class Topic(Archivable):
 
     @staticmethod
     def visible_to(student):
-        return Topic.objects.filter(is_published=True, archived_at=None).filter(
+        return Topic.active().filter(is_published=True).filter(
             Q(classes=None) | Q(classes=student.school_class)).distinct()
 
 
 class Task(Archivable):
+    PARENT = "topic"
     PRACTICE, GRADED = "practice", "graded"
     KINDS = [(PRACTICE, "Упражнение"), (GRADED, "На оценивание")]
 

@@ -5,6 +5,8 @@ from django.contrib.auth.models import User
 from django.db import models
 from django.utils import timezone
 
+from .archive import Archivable
+
 
 class Teacher(User):
     """Учитель. Логин, пароль и имя хранятся в User, новые поля учителя добавляйте сюда."""
@@ -17,11 +19,15 @@ class Teacher(User):
         return self.get_full_name() or self.username
 
 
-class SchoolClass(models.Model):
-    name = models.CharField("Название класса", max_length=20, unique=True)
+class SchoolClass(Archivable):
+    name = models.CharField("Название класса", max_length=20)
 
     class Meta:
         ordering = ["name"]
+        # Имя занято, только пока класс не в архиве: в новом учебном году снова понадобится 7А.
+        constraints = [models.UniqueConstraint(
+            fields=["name"], condition=models.Q(archived_at=None), name="unique_active_class",
+            violation_error_message="Класс с таким названием уже есть.")]
 
     def __str__(self):
         return self.name
@@ -31,7 +37,9 @@ def new_pin():
     return f"{random.SystemRandom().randrange(10000):04d}"
 
 
-class Student(models.Model):
+class Student(Archivable):
+    PARENT = "school_class"
+
     school_class = models.ForeignKey(SchoolClass, models.CASCADE, related_name="students", verbose_name="Класс")
     last_name = models.CharField("Фамилия", max_length=60)
     first_name = models.CharField("Имя", max_length=60)
@@ -43,7 +51,8 @@ class Student(models.Model):
     class Meta:
         ordering = ["last_name", "first_name"]
         constraints = [models.UniqueConstraint(
-            fields=["school_class", "last_name", "first_name"], name="unique_student",
+            fields=["school_class", "last_name", "first_name"], condition=models.Q(archived_at=None),
+            name="unique_active_student",
             violation_error_message="В этом классе уже есть ученик с такими фамилией и именем.")]
 
     def __str__(self):

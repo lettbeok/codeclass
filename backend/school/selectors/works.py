@@ -1,7 +1,7 @@
 """Чтение работ и баллов."""
 from django.db.models import Q
 
-from ..models import Task, Work
+from ..models import Student, Task, Work
 
 
 def submitted():
@@ -19,7 +19,8 @@ def scores_of(student):
 
 
 def for_review(class_id=None, show_all=False):
-    works = submitted() if show_all else pending()
+    """Работы учеников из архива видны только среди всех работ."""
+    works = submitted() if show_all else pending().filter(student__in=Student.active())
     if class_id:
         works = works.filter(student__school_class_id=class_id)
     return works.select_related("student__school_class", "task__topic").order_by("-submitted_at")
@@ -27,7 +28,7 @@ def for_review(class_id=None, show_all=False):
 
 def gradebook(school_class):
     """Журнал класса: ученики (в поле cells лежат их работы) и задачи-столбцы."""
-    students = list(school_class.students.all())
+    students = list(school_class.students.filter(archived_at=None))
     # Задача из архива остаётся в журнале, если кто-то в классе её сдал.
     tasks = list(Task.objects.filter(kind=Task.GRADED).filter(
         Q(topic__classes=None) | Q(topic__classes=school_class)

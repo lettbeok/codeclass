@@ -18,5 +18,5 @@ def activity(request):
     page = Paginator(events.select_related("student__school_class", "task", "topic"), 100).get_page(request.GET.get("page"))
     return JsonResponse({
         "page": serializers.page(page, serializers.event_row), "summary": selectors.summary(events),
-        "classes": [serializers.option(c) for c in SchoolClass.objects.all()],
-        "students": [serializers.option(s) for s in Student.objects.filter(school_class_id=class_id)] if class_id else []})
+        "classes": [serializers.option(c) for c in SchoolClass.active()],
+        "students": [serializers.option(s) for s in Student.active().filter(school_class_id=class_id)] if class_id else []})
