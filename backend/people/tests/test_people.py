@@ -7,10 +7,9 @@ from django.contrib.auth.models import User
 from django.core.management import CommandError, call_command
 from django.utils import timezone
 
+from core.tests.base import SchoolTestCase
 from courses.models import Task, Topic
 from people.models import SchoolClass, Student, Teacher
-
-from .base import SchoolTestCase
 
 ACCOUNT = {"last_name": "А", "first_name": "Б", "username": "boss",
            "password1": "long-test-pass-1", "password2": "long-test-pass-1"}

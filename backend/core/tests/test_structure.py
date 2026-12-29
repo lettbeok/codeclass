@@ -13,7 +13,7 @@ class StructureTests(SimpleTestCase):
         for number, app in enumerate(apps):
             allowed = {*apps[:number + 1]}
             for path in (settings.BASE_DIR / app).rglob("*.py"):
-                if "migrations" in path.parts:
+                if {"migrations", "tests"} & {*path.parts}:      # тест может проверять сайт целиком
                     continue
                 for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
                     names = [a.name for a in node.names] if isinstance(node, ast.Import) else (

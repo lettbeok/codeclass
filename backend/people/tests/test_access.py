@@ -6,10 +6,9 @@ from django.utils import timezone
 
 from activity.models import Event
 from core import openapi
+from core.tests.base import SchoolTestCase
 from people.models import SchoolClass, Student, Teacher
 from works.models import Work
-
-from .base import SchoolTestCase
 
 
 class AccessTests(SchoolTestCase):

@@ -19,7 +19,7 @@ SECRET_KEY = _key_file.read_text(encoding="utf-8").strip()
 DEBUG = os.environ.get("CODECLASS_DEBUG") == "1"   # только для разработки
 ALLOWED_HOSTS = ["*"]                 # сайт работает только в школьной сети
 
-# Приложение использует только те, что стоят в списке раньше него: проверяет tests/test_structure.py.
+# Приложение использует только те, что стоят в списке раньше него: проверяет core/tests/test_structure.py.
 LOCAL_APPS = ["core", "people", "courses", "activity", "works"]
 INSTALLED_APPS = [
     "django.contrib.auth",

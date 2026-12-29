@@ -1,6 +1,6 @@
 """Описание API в формате OpenAPI, его показывает Swagger на /api/docs/.
 Описание пишется вручную: у каждого приложения свой openapi.py с PATHS и SCHEMAS, здесь они собираются вместе.
-Тесты tests/test_openapi.py падают, если адрес, метод или поле ответа забыли описать."""
+Тесты core/tests/test_openapi.py падают, если адрес, метод или поле ответа забыли описать."""
 from importlib import import_module
 
 from django.conf import settings

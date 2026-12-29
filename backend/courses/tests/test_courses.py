@@ -1,8 +1,7 @@
 """Темы и задачи."""
 
+from core.tests.base import SchoolTestCase
 from courses.models import Task, Topic
-
-from .base import SchoolTestCase
 
 
 class CourseTests(SchoolTestCase):

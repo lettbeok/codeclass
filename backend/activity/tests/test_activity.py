@@ -4,8 +4,7 @@ from uuid import uuid4
 from django.utils import timezone
 
 from activity.models import Event
-
-from .base import SchoolTestCase
+from core.tests.base import SchoolTestCase
 
 
 class EventTests(SchoolTestCase):

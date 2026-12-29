@@ -27,7 +27,7 @@ Node.js на компьютере учителя не нужен.
 | `works` | черновики, сдачи, баллы, проверка, страница класса с баллами | `Work`, `Attempt` |
 
 Приложение использует только те, что стоят в таблице выше него: `works` знает про `courses`, а `courses` про `works` нет.
-Порядок записан в `config/settings.py: LOCAL_APPS`, нарушение ловит `tests/test_structure.py`.
+Порядок записан в `config/settings.py: LOCAL_APPS`, нарушение ловит `core/tests/test_structure.py`.
 
 Файлы во всех приложениях называются одинаково, лишних нет:
 
@@ -46,13 +46,16 @@ backend/
     serializers.py     объекты -> словари для JSON
     openapi.py         описание адресов для Swagger
     migrations/        изменения таблиц
-  tests/               тесты через HTTP, общие для всех приложений
+    tests/             тесты этого приложения, почти все через HTTP
   school/              только старые миграции, новый код сюда не добавляйте
 ```
 
 Кроме этого в `people` лежат `auth.py` (`get_student`, `get_teacher`; `student_required`, `teacher_required`: без входа ответ 401)
 и команды `createteacher` и `shareclasses`, в `courses` примеры для первого запуска `demo.py`, в `works` сравнение вывода
 `checking.py`.
+
+Общие данные для тестов лежат в `core/tests/base.py`. Там же тесты всего сайта: адреса и Swagger, миграции, связи приложений.
+Порядок приложений на тесты не распространяется: им можно использовать любые.
 
 - Сервисы и селекторы не знают о `request` и JSON.
 - Нарушение правила сервис сообщает исключением `core.errors.ServiceError`, представление превращает его в ответ.
@@ -150,7 +153,7 @@ npm run build
 Проверки бэкенда:
 
 ```powershell
-.venv\Scripts\python backend\manage.py test tests
+.venv\Scripts\python backend\manage.py test backend
 .venv\Scripts\python backend\manage.py makemigrations --check --dry-run
 ```
 
@@ -172,7 +175,7 @@ npm run build
 - Кто создал класс, тот его и ведёт. На странице класса он открывает доступ коллегам. Главного учителя нет, у всех
   учителей класса права одинаковые. Последнего учителя убрать нельзя.
 - На чужой класс, ученика или работу API отвечает 404. Проверку делает `people/access.py: available`: оборачивайте
-  в неё каждый запрос в `teacher_views.py`. `tests/test_access.py` перебирает адреса из `openapi.py` и ловит пропущенные.
+  в неё каждый запрос в `teacher_views.py`. `people/tests/test_access.py` перебирает адреса из `openapi.py` и ловит пропущенные.
 - При обновлении старой базы все учителя получают все классы, как было раньше.
 - Если учитель уволился, его классы (и архивные тоже) передаёт команда. Без `--from` она передаёт классы без учителей:
 

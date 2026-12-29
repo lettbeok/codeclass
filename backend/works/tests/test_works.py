@@ -1,9 +1,8 @@
 """Проверка работ."""
 from django.utils import timezone
 
+from core.tests.base import SchoolTestCase
 from works.models import Work
-
-from .base import SchoolTestCase
 
 
 class ReviewTests(SchoolTestCase):
