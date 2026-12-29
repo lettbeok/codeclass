@@ -1,0 +1,6 @@
+{% extends "school/base.html" %}{% block title %}Классы{% endblock %}
+{% block body %}<div class="split"><div><h1>Классы</h1><div class="card">
+<ul class="list">{% for c in classes %}<li><a href="{% url 'class' c.id %}"><b>{{ c }}</b></a><span class="muted end">учеников: {{ c.n }}</span></li>{% empty %}<li class="muted">Классов пока нет. Добавьте первый.</li>{% endfor %}</ul></div>
+<form method="post" class="card">{% csrf_token %}<div class="field"><label for="id_name">Новый класс</label><div class="row"><input class="grow" style="width:auto" id="id_name" name="name" maxlength="20" placeholder="7 А" required><button class="btn">Добавить</button></div>{{ form.name.errors }}</div></form></div>
+<div><h1>Ждут проверки: {{ pending_count }}</h1><div class="card"><ul class="list">{% for w in pending %}<li><a href="{% url 'work' w.id %}">{{ w.student }}, {{ w.student.school_class }}</a><span class="muted">{{ w.task }}</span><span class="end muted">{{ w.submitted_at|date:"d.m H:i" }}</span></li>{% empty %}<li class="muted">Все сданные работы проверены.</li>{% endfor %}</ul>
+{% if pending_count > 10 %}<a href="{% url 'works' %}">Показать все</a>{% endif %}</div></div></div>{% endblock %}

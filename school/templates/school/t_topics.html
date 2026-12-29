@@ -1,0 +1,5 @@
+{% extends "school/base.html" %}{% block title %}Темы и задачи{% endblock %}{% block width %}narrow{% endblock %}
+{% block body %}<div class="head"><h1>Темы и задачи</h1><a class="btn" href="{% url 'topic_new' %}">Добавить тему</a></div>
+{% for topic in topics %}<section class="card"><div class="row between"><h2><a href="{% url 'topic_edit' topic.id %}">{{ topic.order }}. {{ topic.title }}</a></h2><span class="row">{% if not topic.is_published %}<span class="tag warn">Скрыта</span>{% endif %}<span class="muted">{% for c in topic.classes.all %}{{ c }}{% if not forloop.last %}, {% endif %}{% empty %}Все классы{% endfor %}</span></span></div>
+<ul class="list">{% for t in topic.tasks.all %}<li><a href="{% url 'task_edit' t.id %}">{{ t.title }}</a>{% if t.is_graded %}<span class="tag">На оценивание</span>{% endif %}{% if not t.is_published %}<span class="tag warn">Скрыта</span>{% endif %}</li>{% endfor %}<li><a href="{% url 'task_new' topic.id %}">Добавить задачу</a></li></ul></section>
+{% empty %}<div class="card"><p class="muted">Тем пока нет.</p></div>{% endfor %}{% endblock %}

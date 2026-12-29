@@ -1,0 +1,4 @@
+{% extends "school/base.html" %}{% block title %}Ученик{% endblock %}{% block width %}tiny{% endblock %}
+{% block body %}<div class="crumb"><a href="{% url 'class' class_id %}">← К классу</a></div><div class="card"><h1>Ученик</h1><form method="post">{% csrf_token %}{{ form.non_field_errors }}
+{% for f in form %}{% include "school/field.html" %}{% endfor %}<p class="help">При сохранении вход снова открывается, если он был закрыт из-за ошибок в ПИН-коде.</p>
+<div class="row between"><button class="btn">Сохранить</button><button class="btn danger" name="delete" value="1" formnovalidate data-confirm="Удалить ученика вместе с работами и баллами? Вернуть их будет нельзя.">Удалить</button></div></form></div>{% endblock %}

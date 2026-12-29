@@ -1,0 +1,2 @@
+{% if t.is_graded %}{% if t.work.submitted_at %}{% if t.work.score is None %}<span class="tag">Сдано</span>{% else %}<span class="tag ok">{{ t.work.score }} из 10</span>{% endif %}{% if not t.work.checked_at %}<span class="tag">ждёт учителя</span>{% endif %}{% elif t.work %}<span class="tag warn">Не сдано</span>{% endif %}
+{% elif t.work.is_solved %}<span class="tag ok">Решено</span>{% elif t.work.submitted_at %}<span class="tag bad">Пройдено {{ t.work.passed }} из {{ t.work.total }}</span>{% elif t.work %}<span class="tag warn">Начато</span>{% endif %}

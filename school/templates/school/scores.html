@@ -1,0 +1,6 @@
+{% extends "school/base.html" %}{% block title %}Мои баллы{% endblock %}{% block width %}narrow{% endblock %}
+{% block body %}<h1>Мои баллы</h1>
+{% for w in works %}<section class="card"><div class="row between"><div><h2><a href="{% url 'task' w.task_id %}">{{ w.task.title }}</a></h2><p class="muted">{{ w.task.topic }}. Сдано {{ w.submitted_at|date:"d.m.Y H:i" }}</p></div>
+<div>{% if w.score is not None %}<div class="score">{{ w.score }} из 10</div>{% endif %}<span class="tag{% if w.checked_at %} ok{% endif %}">{% if w.checked_at %}Проверено учителем{% else %}Ждёт проверки учителя{% endif %}</span></div></div>
+{% if w.checked_at and w.comment %}<div class="label">Комментарий учителя</div><p class="criteria">{{ w.comment }}</p>{% endif %}</section>
+{% empty %}<div class="card"><p class="muted">Здесь появятся баллы, когда вы сдадите первую работу на оценивание.</p></div>{% endfor %}{% endblock %}

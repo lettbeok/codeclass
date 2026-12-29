@@ -1,0 +1,3 @@
+{% load static %}{% if student %}
+<script id="monitor-config" type="application/json">{"student": {{ student.id }}, "topic": {{ topic_id }}, "task": {{ task_id|default:"null" }}, "trackClose": {{ track_close|yesno:"true,false" }}}</script>
+<script src="{% static 'school/monitor.js' %}"></script>{% endif %}

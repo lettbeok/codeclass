@@ -1,0 +1,6 @@
+{% extends "school/base.html" %}{% block title %}Темы{% endblock %}{% block width %}narrow{% endblock %}
+{% block body %}<h1>Темы</h1>
+{% for topic in topics %}<section class="card"><div class="row between"><h2><a href="{% url 'topic' topic.id %}">{{ topic.title }}</a></h2><span class="muted">{% if topic.task_list %}Выполнено {{ topic.done }} из {{ topic.task_list|length }}{% endif %}</span></div>
+<ul class="list"><li><a href="{% url 'topic' topic.id %}">Теория</a></li>
+{% for t in topic.task_list %}<li><a href="{% url 'task' t.id %}">{{ t.title }}</a>{% if t.is_graded %}<span class="tag">На оценивание</span>{% endif %}<span class="end">{% include "school/work_tag.html" %}</span></li>{% endfor %}</ul></section>
+{% empty %}<div class="card"><p class="muted">Учитель пока не открыл ни одной темы.</p></div>{% endfor %}{% endblock %}

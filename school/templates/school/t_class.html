@@ -1,0 +1,10 @@
+{% extends "school/base.html" %}{% block title %}{{ cls }}{% endblock %}
+{% block body %}<div class="crumb"><a href="{% url 'teacher' %}">← Все классы</a></div>
+<div class="head"><h1>{{ cls }}</h1><div class="row"><a class="btn second" href="{% url 'class_pins' cls.id %}">Напечатать ПИН-коды</a><a class="btn second" href="{% url 'activity' %}?class={{ cls.id }}">Журнал действий</a></div></div>
+{% if errors %}<div class="alert">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+<section class="card"><h2>Ученики и баллы</h2>{% if students %}<div class="scroll"><table><thead><tr><th>Ученик</th><th>ПИН-код</th>{% for t in tasks %}<th class="num">{{ t.title }}</th>{% endfor %}</tr></thead><tbody>
+{% for s in students %}<tr><td><a href="{% url 'student_edit' s.id %}">{{ s }}</a>{% if s.is_locked %} <span class="tag bad">Вход временно закрыт</span>{% endif %}</td><td class="mono">{{ s.pin }}</td>
+{% for w in s.cells %}<td class="num">{% if w %}<a href="{% url 'work' w.id %}" class="tag{% if w.checked_at %} ok{% else %} warn{% endif %}">{{ w.score|default_if_none:"сдано" }}</a>{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<p class="muted small-text" style="margin-top:.75rem">Зелёный балл поставил учитель. Жёлтый поставила автопроверка, он ждёт подтверждения.</p>{% else %}<p class="muted">Добавьте учеников списком ниже.</p>{% endif %}</section>
+<form method="post" class="card">{% csrf_token %}<h2>Добавить учеников</h2><div class="field"><label for="names">Каждый ученик на своей строке: фамилия, имя</label><textarea id="names" name="names" rows="7" placeholder="Ахметова Алия&#10;Ким Артём 4821" required></textarea><div class="help">ПИН-код создаётся сам. Чтобы задать свой, допишите 4 цифры в конце строки.</div></div><button class="btn">Добавить</button></form>
+<form method="post" action="{% url 'class_delete' cls.id %}" data-confirm="Удалить класс вместе со всеми учениками, работами и баллами? Вернуть их будет нельзя.">{% csrf_token %}<button class="btn danger small">Удалить класс</button></form>{% endblock %}
