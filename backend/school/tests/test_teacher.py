@@ -1,9 +1,12 @@
 from datetime import timedelta
+from io import StringIO
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core.management import CommandError, call_command
 from django.utils import timezone
 
-from school.models import SchoolClass, Student, Task, Topic, Work
+from school.models import SchoolClass, Student, Task, Teacher, Topic, Work
 
 from .base import SchoolTestCase
 
@@ -21,7 +24,7 @@ class SetupTests(SchoolTestCase):
         bad = self.post_json("/api/teacher/setup/", {**ACCOUNT, "password2": "other"})
         self.assertIn("password2", bad.json()["errors"])
         self.assertEqual(self.post_json("/api/teacher/setup/", ACCOUNT).status_code, 200)
-        self.assertTrue(User.objects.get().is_superuser)
+        self.assertTrue(Teacher.objects.get().is_superuser)
         self.assertEqual((Topic.objects.count(), Task.objects.count()), (1, 3))
         self.assertEqual(self.get_json("/api/session/")["teacher"]["username"], "boss")
         self.assertEqual(self.post_json("/api/teacher/setup/", {**ACCOUNT, "username": "x"}).status_code, 409)
@@ -56,7 +59,37 @@ class AccessTests(SchoolTestCase):
         self.login_teacher()
         self.assertEqual(self.post_json("/api/teacher/teachers/", {**ACCOUNT, "username": "third"}).status_code, 404)
         self.assertEqual(self.post_json("/api/teacher/setup/", {**ACCOUNT, "username": "third"}).status_code, 409)
-        self.assertEqual(User.objects.count(), 1)
+        self.assertEqual(Teacher.objects.count(), 1)
+
+    def test_user_without_teacher_has_no_access(self):
+        user = User.objects.create_superuser("admin", password="long-test-pass-1")
+        login = self.post_json("/api/teacher/login/", {**self.good, "username": "admin"})
+        self.assertEqual(login.status_code, 400)
+        self.client.force_login(user)
+        self.assertIsNone(self.get_json("/api/session/")["teacher"])
+        self.assertEqual(self.client.get("/api/teacher/classes/").status_code, 401)
+        self.assertEqual(self.client.get(f"/api/task/{self.graded.pk}/").status_code, 401)
+
+
+class CreateTeacherTests(SchoolTestCase):
+    def run_command(self, username, password="long-test-pass-1"):
+        path = "school.management.commands.createteacher."
+        with patch("builtins.input", side_effect=["Ли", "Анна", username]), \
+                patch(path + "getpass", return_value=password):
+            call_command("createteacher", stdout=StringIO())
+
+    def test_new_teacher_can_login(self):
+        self.run_command("anna")
+        self.assertEqual(str(Teacher.objects.get(username="anna")), "Анна Ли")
+        data = {"username": "anna", "password": "long-test-pass-1"}
+        self.assertEqual(self.post_json("/api/teacher/login/", data).status_code, 200)
+
+    def test_bad_data(self):
+        User.objects.create_user("busy")
+        for username, password in (("teacher", "long-test-pass-1"), ("busy", "long-test-pass-1"), ("new", "123")):
+            with self.assertRaises(CommandError):
+                self.run_command(username, password)
+        self.assertEqual(Teacher.objects.count(), 1)
 
 
 class ClassTests(SchoolTestCase):

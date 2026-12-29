@@ -1,13 +1,12 @@
 from django import forms
 from django.contrib.auth.forms import BaseUserCreationForm
-from django.contrib.auth.models import User
 
-from .models import SchoolClass, Student, Task, TestCase, Topic, Work
+from .models import SchoolClass, Student, Task, Teacher, TestCase, Topic, Work
 
 
 class TeacherForm(BaseUserCreationForm):
     class Meta:
-        model = User
+        model = Teacher
         fields = ["last_name", "first_name", "username"]
 
 

@@ -3,7 +3,7 @@ from functools import wraps
 
 from django.http import JsonResponse
 
-from .models import Student
+from .models import Student, Teacher
 
 LOGIN_AGAIN = "Войдите на сайт заново."
 
@@ -13,6 +13,14 @@ def get_student(request):
         pk = request.session.get("student_id")
         request._student = Student.objects.select_related("school_class").filter(pk=pk).first() if pk else None
     return request._student
+
+
+def get_teacher(request):
+    """Учитель или None. Пользователь Django без записи Teacher учителем не считается."""
+    if not hasattr(request, "_teacher"):
+        user = request.user
+        request._teacher = Teacher.objects.filter(pk=user.pk).first() if user.is_authenticated else None
+    return request._teacher
 
 
 def login_again():
@@ -29,5 +37,5 @@ def student_required(view):
 def teacher_required(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
-        return view(request, *args, **kwargs) if request.user.is_authenticated else login_again()
+        return view(request, *args, **kwargs) if get_teacher(request) else login_again()
     return wrapper

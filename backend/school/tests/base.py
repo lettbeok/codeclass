@@ -1,10 +1,9 @@
 import json
 
-from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase
 
-from school.models import SchoolClass, Student, Task, Topic
+from school.models import SchoolClass, Student, Task, Teacher, Topic
 from school.models import TestCase as TaskTest
 
 
@@ -19,7 +18,7 @@ class SchoolTestCase(TestCase):
             school_class=cls.cls_a, last_name="Иванов", first_name="Пётр", pin="1234")
         cls.other = Student.objects.create(
             school_class=cls.cls_b, last_name="Ким", first_name="Анна", pin="4321")
-        cls.teacher = User.objects.create_superuser("teacher", password="long-test-pass-1")
+        cls.teacher = Teacher.objects.create_superuser("teacher", password="long-test-pass-1")
         cls.topic = Topic.objects.create(title="Вывод", content="## Заголовок")
         cls.practice = cls.make_task("Сумма", Task.PRACTICE)
         cls.graded = cls.make_task("Контрольная", Task.GRADED)

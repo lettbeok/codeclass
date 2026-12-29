@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from ... import serializers
-from ...auth import teacher_required
+from ...auth import get_teacher, teacher_required
 from ...forms import ReviewForm
 from ...models import SchoolClass, Work
 from ...selectors import activity
@@ -32,7 +32,7 @@ def work(request, pk):
         if not form.is_valid():
             return invalid(form)
         try:
-            service.review(obj, request.user, form.cleaned_data["teacher_score"], form.cleaned_data["comment"])
+            service.review(obj, get_teacher(request), form.cleaned_data["teacher_score"], form.cleaned_data["comment"])
         except NotReviewable as e:
             return fail(str(e), 409)
         return ok()

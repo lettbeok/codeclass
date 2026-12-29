@@ -16,8 +16,8 @@ def student(obj):
     return {"id": obj.id, "name": str(obj), "school_class": str(obj.school_class)}
 
 
-def teacher(user):
-    return {"name": user.get_full_name() or user.username, "username": user.username}
+def teacher(obj):
+    return {"name": str(obj), "username": obj.username}
 
 
 def page(page_obj, serialize):

@@ -28,9 +28,10 @@ backend/
       spa.py         отдаёт index.html фронтенда для всех адресов страниц
     serializers.py   объекты -> словари для JSON
     forms.py         проверка присланных данных
-    auth.py          student_required, teacher_required: без входа ответ 401
+    auth.py          get_student, get_teacher; student_required, teacher_required: без входа ответ 401
     services/        действия, которые меняют данные, и правила сайта
     selectors/       чтение: выборки и сводки
+    management/      команда createteacher
     models/          таблицы: people, courses, works, activity
     tests/           тесты через HTTP
 ```
@@ -123,10 +124,14 @@ npm run build
 Если понадобится ещё один, выполните на компьютере с сайтом:
 
 ```powershell
-.venv\Scripts\python backend\manage.py createsuperuser
+.venv\Scripts\python backend\manage.py createteacher
 ```
 
 Все учителя видят все классы: к учителю классы не привязаны.
+
+Учитель это модель `Teacher` в `models/people.py`, она наследует `User` из Django. Логин, пароль и имя лежат в таблице
+пользователей, а новые поля учителя добавляйте в `Teacher`. Текущего учителя возвращает `auth.get_teacher(request)`:
+`request.user` это обычный `User`. Команда `createsuperuser` создаёт только `User`, войти на сайт с ним нельзя.
 
 ## Известные ограничения
 

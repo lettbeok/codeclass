@@ -1,8 +1,8 @@
 """Учётные записи учителей."""
-from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.db import transaction
 
+from ..models import Teacher
 from .demo import create_demo
 
 MAX_FAILED = 10
@@ -10,7 +10,11 @@ LOCK_SECONDS = 300
 
 
 def is_configured():
-    return User.objects.exists()
+    return Teacher.objects.exists()
+
+
+def is_teacher(user):
+    return Teacher.objects.filter(pk=user.pk).exists()
 
 
 @transaction.atomic

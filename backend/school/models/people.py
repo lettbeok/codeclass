@@ -1,8 +1,20 @@
-"""Классы и ученики."""
+"""Учителя, классы и ученики."""
 import random
 
+from django.contrib.auth.models import User
 from django.db import models
 from django.utils import timezone
+
+
+class Teacher(User):
+    """Учитель. Логин, пароль и имя хранятся в User, новые поля учителя добавляйте сюда."""
+
+    class Meta:
+        verbose_name = "Учитель"
+        verbose_name_plural = "Учителя"
+
+    def __str__(self):
+        return self.get_full_name() or self.username
 
 
 class SchoolClass(models.Model):

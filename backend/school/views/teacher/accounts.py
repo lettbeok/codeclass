@@ -1,4 +1,4 @@
-"""Вход учителя. Добавить ещё одного учителя через сайт нельзя, только командой createsuperuser на сервере."""
+"""Вход учителя. Добавить ещё одного учителя через сайт нельзя, только командой createteacher на сервере."""
 from django.contrib import auth
 from django.views.decorators.http import require_POST
 
@@ -28,7 +28,7 @@ def login(request):
         return fail("Слишком много попыток. Подождите 5 минут.", 429)
     data = read_json(request)
     user = auth.authenticate(request, username=str(data.get("username", "")), password=str(data.get("password", "")))
-    if user is None:
+    if user is None or not service.is_teacher(user):
         throttle.fail()
         return fail("Неверный логин или пароль.")
     throttle.reset()

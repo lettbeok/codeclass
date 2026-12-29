@@ -1,10 +1,9 @@
 """Работы учеников."""
-from django.contrib.auth.models import User
 from django.db import models
 from django.utils import timezone
 
 from .courses import Task
-from .people import Student
+from .people import Student, Teacher
 
 
 class Work(models.Model):
@@ -21,7 +20,7 @@ class Work(models.Model):
     teacher_score = models.PositiveSmallIntegerField("Балл", null=True, blank=True)
     comment = models.TextField("Комментарий", blank=True)
     checked_at = models.DateTimeField(null=True, blank=True)
-    checked_by = models.ForeignKey(User, models.SET_NULL, null=True, blank=True)
+    checked_by = models.ForeignKey(Teacher, models.SET_NULL, null=True, blank=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["student", "task"], name="one_work_per_task")]
