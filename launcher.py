@@ -10,6 +10,8 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+BACKEND = ROOT / "backend"
+REQUIREMENTS = BACKEND / "requirements.txt"
 VENV = ROOT / ".venv"
 PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 MARK = VENV / "installed.txt"
@@ -19,7 +21,7 @@ PORT = int(os.environ.get("CODECLASS_PORT", "8000"))
 def prepare():
     if sys.version_info < (3, 10):
         sys.exit("Нужен Python 3.10 или новее. Скачайте его с https://www.python.org/downloads/")
-    requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    requirements = REQUIREMENTS.read_text(encoding="utf-8")
     if not PYTHON.exists() or not MARK.exists():
         print("Первый запуск: готовим рабочее окружение...")
         subprocess.check_call([sys.executable, "-m", "venv", "--clear", str(VENV)])
@@ -27,7 +29,7 @@ def prepare():
         print("Устанавливаем Django и другие библиотеки, это займёт пару минут...")
         try:
             subprocess.check_call([str(PYTHON), "-m", "pip", "install", "--disable-pip-version-check",
-                                   "-q", "-r", str(ROOT / "requirements.txt")])
+                                   "-q", "-r", str(REQUIREMENTS)])
         except subprocess.CalledProcessError:
             sys.exit("Не удалось установить библиотеки. Проверьте интернет и запустите ещё раз.")
         MARK.write_text(requirements, encoding="utf-8")
@@ -35,8 +37,9 @@ def prepare():
 
 def backup():
     """Одна копия базы в день, хранятся последние 14."""
-    source = ROOT / "data" / "db.sqlite3"
-    folder = ROOT / "data" / "backups"
+    from config.settings import DATA_DIR
+    source = DATA_DIR / "db.sqlite3"
+    folder = DATA_DIR / "backups"
     target = folder / f"{date.today()}.sqlite3"
     if not source.exists() or target.exists():
         return
@@ -63,8 +66,10 @@ def serve():
     with socket.socket() as probe:
         if probe.connect_ex(("127.0.0.1", PORT)) == 0:
             sys.exit(f"Сайт уже запущен в другом окне (порт {PORT}).")
+    if not (ROOT / "frontend" / "dist" / "index.html").exists():
+        sys.exit("Нет папки frontend/dist. Скопируйте проект целиком или соберите фронтенд: см. docs/ARCHITECTURE.md")
     backup()
-    subprocess.check_call([sys.executable, str(ROOT / "manage.py"), "migrate", "-v", "0"])
+    subprocess.check_call([sys.executable, str(BACKEND / "manage.py"), "migrate", "-v", "0"])
     from waitress import serve as run
 
     from config.wsgi import application
@@ -85,7 +90,7 @@ def serve():
 if __name__ == "__main__":
     os.chdir(ROOT)
     if "--serve" in sys.argv:
-        sys.path.insert(0, str(ROOT))
+        sys.path.insert(0, str(BACKEND))
         os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
         serve()
     else:

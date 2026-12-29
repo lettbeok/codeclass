@@ -1,0 +1,1 @@
+function e(e){let[t,n]=e.split(`T`),[r,i,a]=t.split(`-`);return{y:r,m:i,d:a,hm:n.slice(0,5),hms:n.slice(0,8)}}var t=t=>{let n=e(t);return`${n.d}.${n.m}.${n.y} ${n.hm}`},n=t=>{let n=e(t);return`${n.d}.${n.m}.${n.y} ${n.hms}`};export{n,t};

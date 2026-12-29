@@ -1,0 +1,1 @@
+var e=e=>window.confirm(e);export{e as t};

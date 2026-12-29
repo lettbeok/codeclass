@@ -1,9 +1,0 @@
-{% extends "school/base.html" %}{% block title %}{{ title }}{% endblock %}{% block width %}narrow{% endblock %}
-{% block body %}<h1>{{ title }}</h1>
-{% if teachers %}<div class="card"><ul class="list">{% for u in teachers %}<li>{{ u.get_full_name|default:u.username }} <span class="muted">{{ u.username }}</span></li>{% endfor %}</ul></div>{% endif %}
-<div class="card"><h2>{% if setup %}Создайте учётную запись учителя{% else %}Добавить учителя{% endif %}</h2>
-<form method="post">{% csrf_token %}{{ form.non_field_errors }}
-{% include "school/field.html" with f=form.last_name %}{% include "school/field.html" with f=form.first_name %}
-{% include "school/field.html" with f=form.username help="Латинские буквы и цифры, без пробелов." %}
-{% include "school/field.html" with f=form.password1 help="Не короче 8 символов." %}{% include "school/field.html" with f=form.password2 help="Введите пароль ещё раз." %}
-<button class="btn">{% if setup %}Создать и войти{% else %}Добавить{% endif %}</button></form></div>{% endblock %}

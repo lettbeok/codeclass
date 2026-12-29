@@ -1,0 +1,37 @@
+"""Чтение работ и баллов."""
+from django.db.models import Q
+
+from ..models import Task, Work
+
+
+def submitted():
+    return Work.objects.filter(submitted_at__isnull=False)
+
+
+def pending():
+    """Сданные работы на оценивание, которые учитель ещё не проверил."""
+    return submitted().filter(task__kind=Task.GRADED, checked_at=None)
+
+
+def scores_of(student):
+    return submitted().filter(student=student, task__kind=Task.GRADED).select_related(
+        "task__topic").order_by("-submitted_at")
+
+
+def for_review(class_id=None, show_all=False):
+    works = submitted() if show_all else pending()
+    if class_id:
+        works = works.filter(student__school_class_id=class_id)
+    return works.select_related("student__school_class", "task__topic").order_by("-submitted_at")
+
+
+def gradebook(school_class):
+    """Журнал класса: ученики (в поле cells лежат их работы) и задачи-столбцы."""
+    students = list(school_class.students.all())
+    tasks = list(Task.objects.filter(kind=Task.GRADED).filter(
+        Q(topic__classes=None) | Q(topic__classes=school_class)
+    ).distinct().order_by("topic__order", "topic_id", "order", "id"))
+    works = {(w.student_id, w.task_id): w for w in submitted().filter(student__in=students, task__in=tasks)}
+    for student in students:
+        student.cells = [works.get((student.id, task.id)) for task in tasks]
+    return students, tasks

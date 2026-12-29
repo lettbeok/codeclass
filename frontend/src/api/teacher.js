@@ -1,0 +1,35 @@
+/* Запросы учителя. На бэкенде им соответствует school/urls/teacher.py. */
+import { http } from "./http";
+
+const url = path => "teacher/" + path;
+
+export const teacher = {
+  setup: form => http.post(url("setup/"), form),
+  login: (username, password) => http.post(url("login/"), { username, password }),
+  logout: () => http.post(url("logout/")),
+
+  home: () => http.get(url("classes/")),
+  addClass: name => http.post(url("classes/"), { name }),
+  schoolClass: id => http.get(url(`class/${id}/`)),
+  deleteClass: id => http.delete(url(`class/${id}/`)),
+  addStudents: (id, names) => http.post(url(`class/${id}/students/`), { names }),
+  saveStudent: (id, form) => http.put(url(`student/${id}/`), form),
+  deleteStudent: id => http.delete(url(`student/${id}/`)),
+
+  topics: () => http.get(url("topics/")),
+  topic: id => http.get(url(id ? `topic/${id}/` : "topic/new/")),
+  saveTopic: (id, form) => id ? http.put(url(`topic/${id}/`), form) : http.post(url("topic/new/"), form),
+  deleteTopic: id => http.delete(url(`topic/${id}/`)),
+  task: id => http.get(url(`task/${id}/`)),
+  newTask: topicId => http.get(url(`topic/${topicId}/task/new/`)),
+  saveTask: (id, topicId, form) =>
+    id ? http.put(url(`task/${id}/`), form) : http.post(url(`topic/${topicId}/task/new/`), form),
+  deleteTask: id => http.delete(url(`task/${id}/`)),
+
+  works: query => http.get(url("works/"), query),
+  work: id => http.get(url(`work/${id}/`)),
+  review: (id, form) => http.put(url(`work/${id}/`), form),
+  returnWork: id => http.post(url(`work/${id}/return/`)),
+  recheck: (id, outputs) => http.post(url(`work/${id}/recheck/`), { outputs }),
+  activity: query => http.get(url("activity/"), query),
+};
