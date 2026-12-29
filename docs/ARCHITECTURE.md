@@ -78,7 +78,7 @@ frontend/
   src/
     router.js        адреса страниц и кому они открыты
     api/             все запросы: http (общее), student, teacher
-    stores/          session (кто вошёл), flash (сообщение вверху страницы)
+    stores/          session (кто вошёл), classes (классы учителя, выбранный класс), flash (сообщение вверху страницы)
     composables/     usePage (загрузка страницы), useForm (отправка и ошибки), monitor (учёт действий)
     runner/          запуск Python: iframe и отдельный поток
     components/      общие части страниц

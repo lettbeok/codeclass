@@ -52,7 +52,7 @@ function left() {
   <ErrorBox :text="error || formError" />
   <template v-if="data">
     <section class="card">
-      <div class="head"><h2>{{ data.name }} <span class="muted small-text">учеников: {{ data.students.length }}</span></h2>
+      <div class="head"><h2>Ученики <span class="muted small-text">{{ data.students.length }}</span></h2>
         <RouterLink v-if="data.students.length" class="btn plain small" :to="{ name: 'class_pins', params: { id } }">Напечатать ПИН-коды</RouterLink></div>
       <form class="row add-student" @submit.prevent="add">
         <input ref="lastName" v-model="form.last_name" aria-label="Фамилия" placeholder="Фамилия" maxlength="60" autocomplete="off" required>

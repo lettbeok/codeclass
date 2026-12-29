@@ -13,6 +13,7 @@ const routes = [
   { path: "/topic/:id(\\d+)/", name: "topic", component: student("TopicView"), meta: { role: "any", width: "narrow" } },
   { path: "/task/:id(\\d+)/", name: "task", component: student("TaskView"), meta: { role: "any" } },
   { path: "/scores/", name: "scores", component: student("ScoresView"), meta: { role: "student", width: "narrow" } },
+  { path: "/profile/", name: "profile", component: () => import("./views/ProfileView.vue"), meta: { role: "any", width: "narrow" } },
   // учитель
   { path: "/teacher/setup/", name: "teacher_setup", component: teacher("SetupView"), meta: { width: "narrow" } },
   { path: "/teacher/login/", name: "teacher_login", component: teacher("LoginView"), meta: { width: "tiny" } },

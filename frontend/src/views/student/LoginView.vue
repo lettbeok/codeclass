@@ -1,7 +1,8 @@
 <script setup>
-import { onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useRouter } from "vue-router";
 import { student as api } from "@/api/student";
+import DropMenu from "@/components/DropMenu.vue";
 import ErrorBox from "@/components/ErrorBox.vue";
 import FormField from "@/components/FormField.vue";
 import { useForm } from "@/composables/useForm";
@@ -10,7 +11,8 @@ import { loadSession } from "@/stores/session";
 
 const router = useRouter();
 const classes = ref([]), students = ref(null), classId = ref(""), studentId = ref(""), pin = ref("");
-const pinInput = useTemplateRef("pinInput");
+const pinInput = useTemplateRef("pinInput"), studentSelect = useTemplateRef("studentSelect");
+const className = computed(() => classes.value.find(c => c.id === classId.value)?.name);
 const { error, busy, send } = useForm();
 setTitle("Вход");
 
@@ -23,7 +25,10 @@ watch(classId, async id => {
   if (!id) return;
   try {
     const list = (await api.studentsOf(id)).students;
-    if (id === classId.value) students.value = list;
+    if (id !== classId.value) return;
+    students.value = list;
+    await nextTick();
+    studentSelect.value?.focus();
   } catch (e) { error.value = e.message; }
 });
 
@@ -44,13 +49,15 @@ async function login() {
   <div class="card"><h1>Вход для ученика</h1>
     <ErrorBox :text="error" />
     <form @submit.prevent="login">
-      <FormField v-slot="{ id }" label="Класс">
-        <select :id="id" v-model="classId" required>
-          <option value="">Выберите класс</option>
-          <option v-for="c in classes" :key="c.id" :value="c.id">{{ c.name }}</option>
-        </select></FormField>
+      <div class="field"><div class="label">Класс</div>
+        <DropMenu class="drop-field" title="Класс" :label="className || 'Выберите класс'">
+          <p v-if="!classes.length" class="muted">Классов пока нет</p>
+          <div v-else class="menu-classes">
+            <button v-for="c in classes" :key="c.id" type="button" :class="{ on: c.id === classId }"
+                    :aria-pressed="c.id === classId" @click="classId = c.id">{{ c.name }}</button></div>
+        </DropMenu></div>
       <FormField v-slot="{ id }" label="Фамилия и имя">
-        <select :id="id" v-model="studentId" required :disabled="!students?.length">
+        <select :id="id" ref="studentSelect" v-model="studentId" required :disabled="!students?.length">
           <option value="">{{ !students ? "Сначала выберите класс" : students.length ? "Выберите себя" : "В этом классе пока нет учеников" }}</option>
           <option v-for="s in students" :key="s.id" :value="s.id">{{ s.name }}</option>
         </select></FormField>
