@@ -6,13 +6,12 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from ... import serializers
 from ...auth import get_teacher, teacher_required
-from ...forms import ClassForm, StudentForm
+from ...forms import ClassForm, NewStudentForm, StudentForm
 from ...models import SchoolClass, Student, Teacher
 from ...selectors import works
 from ...selectors.access import available, colleagues
 from ...services import class_teachers
 from ...services.errors import ServiceError
-from ...services.roster import add_students
 from ..common import fail, invalid, ok, read_json, to_int
 
 
@@ -27,9 +26,10 @@ def classes(request):
     if request.method == "POST":
         form = ClassForm(read_json(request))
         return ok(id=class_teachers.create_class(form, get_teacher(request)).pk) if form.is_valid() else invalid(form)
-    return JsonResponse({"classes": [
+    return JsonResponse({"grades": list(SchoolClass.GRADES), "letters": list(SchoolClass.LETTERS), "classes": [
         {**serializers.option(c), "students": c.n} for c in available(SchoolClass.active(), get_teacher(request)).annotate(
-            n=Count("students", filter=Q(students__archived_at=None)))]})
+            n=Count("students", filter=Q(students__archived_at=None))
+        ).order_by(*SchoolClass._meta.ordering)]})      # с Count порядок из Meta не действует
 
 
 @require_http_methods(["GET", "DELETE"])
@@ -77,9 +77,9 @@ def teacher_remove(request, pk, teacher_id):
 
 @require_POST
 @teacher_required
-def students_add(request, pk):
-    added, errors = add_students(_class(request, pk), str(read_json(request).get("names", "")))
-    return ok(added=added, errors=errors)
+def student_add(request, pk):
+    form = NewStudentForm(read_json(request), instance=Student(school_class=_class(request, pk)))
+    return ok(id=form.save().pk) if form.is_valid() else invalid(form)
 
 
 @require_http_methods(["PUT", "DELETE"])

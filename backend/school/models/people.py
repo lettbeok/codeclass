@@ -4,6 +4,7 @@ import random
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models.functions import Length
 from django.utils import timezone
 
 from .archive import Archivable
@@ -21,12 +22,17 @@ class Teacher(User):
 
 
 class SchoolClass(Archivable):
+    """Название собирается из цифры и буквы. У старых классов оно может быть любым: раньше его писали вручную."""
+    GRADES = range(1, 12)
+    LETTERS = "ABCDEFGHIJKL"
+    LOOKALIKES = str.maketrans("АВСЕНК", "ABCEHK")      # русские буквы, на вид такие же, как английские
+
     name = models.CharField("Название класса", max_length=20)
     # Класс, его учеников и работы видят только эти учителя: selectors/access.py.
     teachers = models.ManyToManyField(Teacher, related_name="classes", verbose_name="Учителя")
 
     class Meta:
-        ordering = ["name"]
+        ordering = [Length("name"), "name"]      # 7А раньше, чем 10А
         # Имя занято, только пока класс не в архиве: в новом учебном году снова понадобится 7А.
         constraints = [models.UniqueConstraint(
             fields=["name"], condition=models.Q(archived_at=None), name="unique_active_class")]
@@ -35,13 +41,16 @@ class SchoolClass(Archivable):
         return self.name
 
     def validate_constraints(self, exclude=None):
-        """Занятый класс может быть не виден учителю, поэтому называем, у кого просить доступ."""
-        try:
-            super().validate_constraints(exclude)
-        except ValidationError as e:
-            same = SchoolClass.active().filter(name=self.name).exclude(pk=self.pk).first()
-            names = ", ".join(map(str, same.teachers.all())) if same else ""
-            raise ValidationError("Класс с таким названием уже есть." + (f" Его ведёт: {names}." if names else "")) from e
+        """Занятый класс может быть не виден учителю, поэтому называем, у кого просить доступ.
+        Старый класс 7А с русской буквой и новый 7A на вид одинаковы, поэтому тоже считаются одним."""
+        def look(school_class):
+            return school_class.name.translate(self.LOOKALIKES)
+
+        for same in SchoolClass.active().exclude(pk=self.pk):
+            if look(same) == look(self):
+                names = ", ".join(map(str, same.teachers.all()))
+                raise ValidationError("Класс с таким названием уже есть." + (f" Его ведёт: {names}." if names else ""))
+        super().validate_constraints(exclude)
 
 
 def new_pin():

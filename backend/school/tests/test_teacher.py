@@ -98,18 +98,33 @@ class ClassTests(SchoolTestCase):
         self.login_teacher()
 
     def test_create_and_delete(self):
-        pk = self.post_json("/api/teacher/classes/", {"name": "8А"}).json()["id"]
-        again = self.post_json("/api/teacher/classes/", {"name": "8А"}).json()
-        self.assertEqual(again["errors"]["name"], ["Класс с таким названием уже есть. Его ведёт: teacher."])
+        pk = self.post_json("/api/teacher/classes/", {"grade": 8, "letter": "A"}).json()["id"]
+        again = self.post_json("/api/teacher/classes/", {"grade": 8, "letter": "A"}).json()
+        self.assertEqual(again["errors"]["__all__"], ["Класс с таким названием уже есть. Его ведёт: teacher."])
         self.client.delete(f"/api/teacher/class/{pk}/")
-        self.assertIsNotNone(SchoolClass.objects.get(name="8А").archived_at)
+        self.assertIsNotNone(SchoolClass.objects.get(name="8A").archived_at)
 
-    def test_add_students(self):
-        names = "Петров Иван 0007\nСидоров\nИВАНОВ пётр\nЛи Анна Мария\nОрлов Олег 12345\n\n"
-        data = self.post_json(f"/api/teacher/class/{self.cls_a.pk}/students/", {"names": names}).json()
-        self.assertEqual((data["added"], len(data["errors"])), (2, 3))
-        self.assertEqual(Student.objects.get(last_name="Петров").pin, "0007")
-        self.assertEqual(Student.objects.get(last_name="Ли").first_name, "Анна Мария")
+    def test_class_name_is_chosen(self):
+        for data in ({}, {"grade": 12, "letter": "A"}, {"grade": 7, "letter": "А"}, {"grade": 7, "letter": "Б"}, {"grade": "x", "letter": "АБ"}, {"name": "Кружок"}):
+            self.assertEqual(self.post_json("/api/teacher/classes/", data).status_code, 400, data)
+        for grade in (10, 5):
+            self.assertEqual(self.post_json("/api/teacher/classes/", {"grade": grade, "letter": "A"}).status_code, 200)
+        self.assertEqual([c["name"] for c in self.get_json("/api/teacher/classes/")["classes"]], ["5A", "7А", "7Б", "10A"])
+
+    def test_same_looking_letters(self):
+        """В базе 7А с русской буквой, новый класс с английской."""
+        self.assertIn("__all__", self.post_json("/api/teacher/classes/", {"grade": 7, "letter": "A"}).json()["errors"])
+        self.assertEqual(self.post_json("/api/teacher/classes/", {"grade": 7, "letter": "B"}).status_code, 200)
+
+    def test_add_student(self):
+        url = f"/api/teacher/class/{self.cls_a.pk}/students/"
+        pk = self.post_json(url, {"last_name": " Ли ", "first_name": "Анна Мария"}).json()["id"]
+        student = Student.objects.get(pk=pk)
+        self.assertEqual((str(student), student.school_class), ("Ли Анна Мария", self.cls_a))
+        self.assertRegex(student.pin, r"^[0-9]{4}$")
+        self.assertIn("__all__", self.post_json(url, {"last_name": "ИВАНОВ", "first_name": "пётр"}).json()["errors"])
+        self.assertIn("first_name", self.post_json(url, {"last_name": "Сидоров"}).json()["errors"])
+        self.assertEqual(self.cls_a.students.count(), 2)
 
     def test_edit_student_unlocks(self):
         Student.objects.update(locked_until=timezone.now() + timedelta(minutes=5))

@@ -99,8 +99,8 @@ class OpenApiTests(SchoolTestCase):
         self.call("get", "teacher/activity/", ids={}, query=f"?class={self.cls_a.pk}")
 
         school_class, topic, task = ({"ids": {"pk": x.pk}} for x in (self.cls_a, self.topic, self.graded))
-        self.call("post", "teacher/classes/", {"name": "8А"}, **none)
-        self.call("post", "teacher/classes/", {"name": "8А"}, 400, **none)
+        self.call("post", "teacher/classes/", {"grade": 8, "letter": "A"}, **none)
+        self.call("post", "teacher/classes/", {"grade": 8, "letter": "A"}, 400, **none)
         self.call("get", "teacher/class/{pk}/", **school_class)
         colleague = Teacher.objects.create_user("colleague")
         self.assertTrue(self.call("get", "teacher/class/{pk}/", **school_class)["colleagues"])
@@ -108,7 +108,8 @@ class OpenApiTests(SchoolTestCase):
         for teacher, status in ((colleague, 200), (self.teacher, 409)):
             self.call("delete", "teacher/class/{pk}/teachers/{teacher_id}/", status=status,
                       ids={"pk": self.cls_a.pk, "teacher_id": teacher.pk})
-        self.call("post", "teacher/class/{pk}/students/", {"names": "Ли Анна\nошибка"}, **school_class)
+        for status in (200, 400):
+            self.call("post", "teacher/class/{pk}/students/", {"last_name": "Ли", "first_name": "Анна"}, status, **school_class)
         self.call("put", "teacher/student/{pk}/", {"last_name": "А", "first_name": "Б", "school_class": self.cls_a.pk,
                                                  "pin": "1111"}, ids={"pk": self.student.pk})
         form = self.call("get", "teacher/topic/{pk}/", **topic)["topic"]

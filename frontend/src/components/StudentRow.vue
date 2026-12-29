@@ -39,7 +39,7 @@ const messages = () => Object.values(errors.value).flat().join(" ") || error.val
     <td v-for="(w, i) in student.works" :key="i" class="num">
       <RouterLink v-if="w" :to="{ name: 'work', params: { id: w.id } }" class="tag" :class="w.checked ? 'ok' : 'warn'">{{ workText(w, tasks[i]) }}</RouterLink>
       <span v-else class="muted small-text">не сдано</span></td>
-    <td class="end"><button type="button" class="btn second small" :aria-label="`Изменить: ${student.name}`" @click="edit">Изменить</button></td>
+    <td class="end"><button type="button" class="btn plain small" :aria-label="`Изменить: ${student.name}`" @click="edit">Изменить</button></td>
   </tr>
   <tr v-else><td :colspan="columns">
     <form class="row end" @submit.prevent="save" @keydown.esc="form = null">

@@ -179,16 +179,16 @@ class PeopleArchiveTests(SchoolTestCase):
 
     def test_class_name_can_be_used_again(self):
         self.client.delete(self.class_url)
-        self.assertEqual(self.post_json("/api/teacher/classes/", {"name": "7А"}).status_code, 200)
-        self.assertIn("name", self.post_json("/api/teacher/classes/", {"name": "7А"}).json()["errors"])
+        self.assertEqual(self.post_json("/api/teacher/classes/", {"grade": 7, "letter": "A"}).status_code, 200)
+        self.assertIn("__all__", self.post_json("/api/teacher/classes/", {"grade": 7, "letter": "A"}).json()["errors"])
         response = self.post_json(self.class_url + "restore/")
         self.assertEqual((response.status_code, response.json()["error"]), (409, "Класс с таким названием уже есть. Его ведёт: teacher."))
         self.assertIsNotNone(SchoolClass.objects.get(pk=self.cls_a.pk).archived_at)
 
     def test_student_name_can_be_used_again(self):
         self.client.delete(self.student_url)
-        add = self.post_json(self.class_url + "students/", {"names": "Иванов Пётр"}).json()
-        self.assertEqual(add["added"], 1)
+        add = self.post_json(self.class_url + "students/", {"last_name": "Иванов", "first_name": "Пётр"})
+        self.assertEqual(add.status_code, 200)
         self.assertEqual(self.post_json(self.student_url + "restore/").status_code, 409)
         new = Student.active().get(school_class=self.cls_a)
         form = {"last_name": "Иванов", "first_name": "Пётр", "school_class": self.cls_a.pk, "pin": "1111"}

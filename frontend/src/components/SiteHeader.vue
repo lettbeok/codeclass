@@ -31,7 +31,7 @@ async function leave() {
     </template>
     <template v-else-if="session.teacher">
       <RouterLink class="brand" :to="{ name: 'teacher' }">CodeClass</RouterLink>
-      <RouterLink :to="{ name: 'teacher' }">Выбрать класс</RouterLink>
+      <RouterLink :to="{ name: 'teacher' }">Классы</RouterLink>
       <RouterLink :to="{ name: 'topics' }">Темы и задачи</RouterLink>
       <RouterLink :to="{ name: 'works' }">Проверка работ</RouterLink>
       <RouterLink :to="{ name: 'activity' }">Журнал действий</RouterLink>

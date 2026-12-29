@@ -26,19 +26,19 @@ const remove = t => sure(question(t)) && send(async () => {
 </script>
 
 <template>
-  <section class="card">
-    <h2>Учителя класса</h2>
-    <p class="muted">Только они видят учеников, ПИН-коды и работы этого класса.</p>
+  <details class="card">
+    <summary>Учителя: {{ schoolClass.teachers.map(t => t.is_me ? "вы" : t.name).join(", ") }}</summary>
+    <p class="muted small-text">Только они видят учеников, ПИН-коды и работы этого класса.</p>
     <ErrorBox :text="error" />
     <ul class="list">
       <li v-for="t in schoolClass.teachers" :key="t.id" class="row between">
         <span>{{ t.name }}{{ t.is_me ? " (вы)" : "" }}</span>
-        <button v-if="schoolClass.teachers.length > 1" type="button" class="btn second small" :disabled="busy"
+        <button v-if="schoolClass.teachers.length > 1" type="button" class="btn plain small" :disabled="busy"
                 :aria-label="t.is_me ? null : `Закрыть доступ: ${t.name}`" @click="remove(t)">{{ t.is_me ? "Отказаться от класса" : "Закрыть доступ" }}</button></li></ul>
     <form v-if="schoolClass.colleagues.length" class="row" @submit.prevent="add">
-      <select v-model="chosen" aria-label="Учитель, которому открыть класс" style="width:auto" required>
+      <select v-model="chosen" aria-label="Учитель, которому открыть класс" required>
         <option value="" disabled>Выберите учителя</option>
         <option v-for="t in schoolClass.colleagues" :key="t.id" :value="t.id">{{ t.name }}</option></select>
-      <button class="btn second" :disabled="busy">Открыть доступ</button></form>
-  </section>
+      <button class="btn second small" :disabled="busy">Открыть доступ</button></form>
+  </details>
 </template>

@@ -47,7 +47,7 @@ class AccessTests(SchoolTestCase):
                     continue
                 address = "/api/" + url.format(pk=ids[kind], teacher_id=self.teacher.pk)
                 for method in methods:
-                    data = {"teacher": self.colleague.pk, "names": "Ли Анна", "teacher_score": 5}
+                    data = {"teacher": self.colleague.pk, "last_name": "Ли", "first_name": "Анна", "teacher_score": 5}
                     response = self.client.get(address) if method == "get" else self.post_json(address, data, method)
                     self.assertEqual(response.status_code, 404, f"{method} {url}")
                     checked += 1
@@ -87,10 +87,10 @@ class AccessTests(SchoolTestCase):
         self.assertEqual(self.put_json(url, {**data["topic"], "classes": [self.cls_a.pk]}).status_code, 200)
 
     def test_new_class_belongs_to_its_author(self):
-        pk = self.post_json("/api/teacher/classes/", {"name": "8А"}).json()["id"]
+        pk = self.post_json("/api/teacher/classes/", {"grade": 8, "letter": "A"}).json()["id"]
         self.assertEqual(list(SchoolClass.objects.get(pk=pk).teachers.all()), [self.colleague])
-        response = self.post_json("/api/teacher/classes/", {"name": "7А"})
-        self.assertEqual(response.json()["errors"]["name"], ["Класс с таким названием уже есть. Его ведёт: teacher."])
+        response = self.post_json("/api/teacher/classes/", {"grade": 7, "letter": "A"})
+        self.assertEqual(response.json()["errors"]["__all__"], ["Класс с таким названием уже есть. Его ведёт: teacher."])
 
     def test_share_and_leave(self):
         self.login_teacher()

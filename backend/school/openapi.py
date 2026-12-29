@@ -176,8 +176,10 @@ PATHS = {
                                   errors=[400, 429])},
     "teacher/logout/": {"post": op(ACCOUNT, "Выход учителя", PUBLIC, ref("Ok"))},
     "teacher/classes/": {
-        "get": op(CLASSES, "Классы учителя", TEACHER, obj(classes=arr(extend(OPTION, students=note(INT, "Число учеников"))))),
-        "post": op(CLASSES, "Создать класс", TEACHER, ref("Saved"), obj(name=note(STR, "", example="7А")), form=True)},
+        "get": op(CLASSES, "Классы учителя", TEACHER, obj(
+            grades=note(arr(INT), "Цифры для нового класса"), letters=note(arr(STR), "Буквы для нового класса"),
+            classes=arr(extend(OPTION, students=note(INT, "Число учеников"))))),
+        "post": op(CLASSES, "Создать класс", TEACHER, ref("Saved"), obj(grade=note(INT, "", example=7), letter=note(STR, "", example="A")), form=True)},
     "teacher/class/{pk}/": {
         "get": op(CLASSES, "Журнал класса", TEACHER, extend(
             OPTION, teachers=arr(extend(OPTION, is_me=BOOL)),
@@ -187,10 +189,8 @@ PATHS = {
             works=note(arr(null(obj(id=INT, score=null(INT), max_score=INT, checked=BOOL))), "В том же порядке, что tasks")))),
             errors=[404]),
         "delete": op(CLASSES, "Убрать класс в архив вместе с учениками, работы остаются", TEACHER, ref("Ok"), errors=[404])},
-    "teacher/class/{pk}/students/": {"post": op(
-        CLASSES, "Добавить учеников списком", TEACHER, ok(added=INT, errors=arr(STR)),
-        obj(names=note(STR, "«Фамилия Имя [ПИН]», по одному на строке", example="Иванов Пётр 1234\nКим Анна")),
-        errors=[404])},
+    "teacher/class/{pk}/students/": {"post": op(CLASSES, "Добавить ученика, ПИН-код придумает сайт", TEACHER, ref("Saved"),
+                                                obj(last_name=STR, first_name=STR), errors=[404], form=True)},
     "teacher/class/{pk}/teachers/": {"post": op(CLASSES, "Открыть класс другому учителю", TEACHER, ref("Ok"),
                                                 obj(teacher=note(INT, "id из colleagues")), errors=[404])},
     "teacher/class/{pk}/teachers/{teacher_id}/": {"delete": op(

@@ -51,5 +51,15 @@ textarea{resize:vertical}textarea.mono{font-family:Consolas,"DejaVu Sans Mono",m
 dialog{border:0;border-radius:var(--r);padding:1.5rem;max-width:430px;color:inherit}dialog::backdrop{background:#0b142799}
 .pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.pins div{border:1px dashed #8d9ab2;padding:.8rem}.pins b{font-size:1.4rem;letter-spacing:.15em}
 .class-list{margin-bottom:1.25rem}.btn.plain{background:none;border-color:transparent;color:var(--accent)}.btn.plain:hover{background:#dfe7f7}
-.add-students{background:#f3f6fb;border-radius:8px;padding:1rem;margin-bottom:1.25rem}td.end{text-align:right}thead td{border-bottom:0}thead tr:last-child td{border-bottom:1px solid var(--line)}
+td.end{text-align:right}thead td{border-bottom:0}thead tr:last-child td{border-bottom:1px solid var(--line)}
+/* страница классов: всё мельче и плотнее */
+.compact{font-size:15px}.compact .card{padding:.9rem 1rem;margin-bottom:.75rem}.compact .btn.small{padding:.2rem .65rem}.compact .row{gap:.5rem}.compact .head{margin-bottom:.6rem;align-items:center}
+.compact h2{font-size:1.1rem;margin:0}.compact h2 .muted{font-weight:400;margin-left:.4rem}.compact .class-list{margin-bottom:.75rem}
+.compact input:not([type=radio]),.compact select{padding:.3rem .55rem}.compact th,.compact td{padding:.3rem .5rem;vertical-align:middle}.compact tbody tr:last-child td{border-bottom:0}.compact .list li{padding:.35rem 0}
+.compact summary{cursor:pointer}.compact details p{margin:.5rem 0}.compact details select{width:auto}
+.add-student{margin-bottom:.6rem}.add-student input{width:11rem}
+.new-class{padding:0;width:19rem;max-width:calc(100vw - 2rem)}.new-class .body{padding:.9rem 1rem}.new-class p{margin:0}
+.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin:.6rem 0}
+.chips button{font:inherit;color:inherit;padding:.3rem 0;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}.chips button:hover:enabled:not([aria-pressed=true]){background:#edf2fd}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.chips button:disabled{opacity:.4;cursor:default}
 @media print{.top,.noprint{display:none}body{background:#fff}main{padding:0}}
