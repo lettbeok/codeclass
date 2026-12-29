@@ -7,7 +7,7 @@ defineProps({ task: Object });
   <template v-if="task.work && task.is_graded">
     <template v-if="task.work.submitted_at">
       <span v-if="task.work.score == null" class="tag">Сдано</span>
-      <span v-else class="tag ok">{{ task.work.score }} из 10</span>
+      <span v-else class="tag ok">{{ task.work.score }} из {{ task.work.max_score }}</span>
       {{ " " }}<span v-if="!task.work.checked" class="tag">ждёт учителя</span>
     </template>
     <span v-else class="tag warn">Не сдано</span>

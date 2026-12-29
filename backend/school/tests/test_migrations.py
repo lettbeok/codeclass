@@ -1,10 +1,11 @@
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TransactionTestCase
+from django.utils import timezone
 
 
-class TeacherMigrationTests(TransactionTestCase):
-    """База, созданная до появления Teacher: учителя и отметки о проверке должны сохраниться."""
+class MigrationTests(TransactionTestCase):
+    """Обновление базы, созданной прежними версиями сайта: данные должны сохраниться."""
 
     def migrate(self, name):
         executor = MigrationExecutor(connection)
@@ -28,3 +29,22 @@ class TeacherMigrationTests(TransactionTestCase):
         teacher = new.get_model("school", "Teacher").objects.get()
         self.assertEqual((teacher.pk, teacher.username, teacher.last_name, teacher.password), (user.pk, "old", "Ли", "hash"))
         self.assertEqual(new.get_model("school", "Work").objects.get().checked_by_id, teacher.pk)
+
+    def test_submitted_works_get_history(self):
+        old = self.migrate("0003_work_checked_by_teacher")
+
+        def create(model, /, **fields):
+            return old.get_model("school", model).objects.create(**fields)
+
+        student = create("Student", school_class=create("SchoolClass", name="7А"), last_name="А", first_name="Б")
+        topic = create("Topic", title="Тема")
+        done, draft = (create("Task", topic=topic, title=t, statement="Условие") for t in "ab")
+        now = timezone.now()
+        create("Work", student=student, task=done, code="x", submitted_at=now, attempts=3, passed=1, total=2,
+               auto_score=6, teacher_score=8, comment="Хорошо", checked_at=now)
+        create("Work", student=student, task=draft, code="y", attempts=1)
+
+        new = self.migrate("0004_attempts_archive_max_score")
+        a = new.get_model("school", "Attempt").objects.get()
+        self.assertEqual((a.work.task_id, a.number, a.code, a.submitted_at), (done.pk, 3, "x", now))
+        self.assertEqual((a.passed, a.total, a.auto_score, a.teacher_score, a.comment, a.max_score), (1, 2, 6, 8, "Хорошо", 10))

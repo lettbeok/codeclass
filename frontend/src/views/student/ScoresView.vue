@@ -13,9 +13,10 @@ const { data, error } = usePage(api.scores, "Мои баллы");
   <template v-if="data">
     <section v-for="w in data.works" :key="w.id" class="card">
       <div class="row between">
-        <div><h2><RouterLink :to="{ name: 'task', params: { id: w.task.id } }">{{ w.task.name }}</RouterLink></h2>
+        <div><h2><RouterLink v-if="w.can_open" :to="{ name: 'task', params: { id: w.task.id } }">{{ w.task.name }}</RouterLink>
+          <template v-else>{{ w.task.name }}</template></h2>
           <p class="muted">{{ w.topic }}. Сдано {{ dateTime(w.submitted_at) }}</p></div>
-        <div><div v-if="w.score != null" class="score">{{ w.score }} из 10</div>
+        <div><div v-if="w.score != null" class="score">{{ w.score }} из {{ w.max_score }}</div>
           <span class="tag" :class="{ ok: w.checked }">{{ w.checked ? "Проверено учителем" : "Ждёт проверки учителя" }}</span></div>
       </div>
       <template v-if="w.comment"><div class="label">Комментарий учителя</div><p class="criteria">{{ w.comment }}</p></template>

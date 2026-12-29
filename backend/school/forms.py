@@ -36,7 +36,7 @@ class TopicForm(forms.ModelForm):
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
-        fields = ["title", "kind", "order", "statement", "starter_code", "criteria", "is_published"]
+        fields = ["title", "kind", "order", "statement", "starter_code", "criteria", "max_score", "is_published"]
         widgets = {"statement": forms.Textarea(attrs={"rows": 8}),
                    "starter_code": forms.Textarea(attrs={"rows": 5, "class": "mono", "spellcheck": "false"}),
                    "criteria": forms.Textarea(attrs={"rows": 5})}
@@ -60,12 +60,14 @@ TestFormSet = forms.inlineformset_factory(Task, TestCase, form=TestForm, extra=0
 
 
 class ReviewForm(forms.ModelForm):
-    teacher_score = forms.IntegerField(label="Балл", min_value=1, max_value=10)
-
     class Meta:
         model = Work
         fields = ["teacher_score", "comment"]
         widgets = {"comment": forms.Textarea(attrs={"rows": 4})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["teacher_score"] = forms.IntegerField(label="Балл", min_value=1, max_value=self.instance.max_score)
 
 
 def build_test_formset(tests, task):

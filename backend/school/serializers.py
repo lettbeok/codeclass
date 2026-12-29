@@ -31,7 +31,7 @@ def work_state(work):
     if work is None:
         return None
     return {"submitted_at": moment(work.submitted_at), "checked": bool(work.checked_at), "score": work.score,
-            "passed": work.passed, "total": work.total, "is_solved": work.is_solved,
+            "max_score": work.max_score, "passed": work.passed, "total": work.total, "is_solved": work.is_solved,
             "comment": work.comment if work.checked_at else ""}
 
 
@@ -39,7 +39,15 @@ def work_row(work):
     """Строка в списках учителя."""
     return {"id": work.id, "student": str(work.student), "school_class": str(work.student.school_class),
             "task": work.task.title, "is_graded": work.task.is_graded, "submitted_at": moment(work.submitted_at),
-            "passed": work.passed, "total": work.total, "score": work.score, "checked": bool(work.checked_at)}
+            "passed": work.passed, "total": work.total, "score": work.score, "max_score": work.max_score,
+            "checked": bool(work.checked_at)}
+
+
+def attempt(obj):
+    """Одна сдача в истории работы, только для учителя."""
+    return {"number": obj.number, "submitted_at": moment(obj.submitted_at), "passed": obj.passed, "total": obj.total,
+            "score": obj.score, "max_score": obj.max_score, "checked": bool(obj.checked_at), "comment": obj.comment,
+            "code": obj.code}
 
 
 # ---------- темы и задачи ----------
@@ -57,7 +65,7 @@ def topic_form(topic):
 
 def task_form(task):
     return {"id": task.id, "title": task.title, "kind": task.kind, "order": task.order, "statement": task.statement,
-            "starter_code": task.starter_code, "criteria": task.criteria, "is_published": task.is_published,
+            "starter_code": task.starter_code, "criteria": task.criteria, "max_score": task.max_score, "is_published": task.is_published,
             "tests": [{"id": t.id, "stdin": t.stdin, "expected": t.expected, "is_hidden": t.is_hidden}
                       for t in task.tests.all()]}
 

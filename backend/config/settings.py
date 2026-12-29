@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
+    "whitenoise.runserver_nostatic",   # иначе runserver отдаёт Pyodide без CORS и Python в браузере не загружается
     "django.contrib.staticfiles",
     "school",
 ]

@@ -34,9 +34,9 @@ const save = () => send(async () => {
     router.replace({ name: "topic_edit", params: { id } });
   }
 });
-const remove = () => sure("Удалить тему вместе с задачами и работами учеников? Вернуть их будет нельзя.") && send(async () => {
-  await api.deleteTopic(form.value.id);
-  sayNext("Тема удалена.");
+const toArchive = () => sure("Убрать тему в архив? Ученики перестанут видеть её и её задачи. Работы и баллы сохранятся.") && send(async () => {
+  await api.archiveTopic(form.value.id);
+  sayNext("Тема убрана в архив.");
   router.push({ name: "topics" });
 });
 </script>
@@ -69,7 +69,7 @@ const remove = () => sure("Удалить тему вместе с задача�
           <RouterLink :to="{ name: 'task_edit', params: { id: t.id } }">{{ t.title }}</RouterLink>
           <span v-if="t.is_graded" class="tag">На оценивание</span></li>
         <li><RouterLink :to="{ name: 'task_new', params: { topicId: form.id } }">Добавить задачу</RouterLink></li></ul></section>
-      <button type="button" class="btn danger small" :disabled="busy" @click="remove">Удалить тему</button>
+      <button type="button" class="btn second small" :disabled="busy" @click="toArchive">Убрать тему в архив</button>
     </template>
   </template>
 </template>

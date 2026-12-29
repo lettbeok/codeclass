@@ -19,12 +19,15 @@ export const teacher = {
   topics: () => http.get(url("topics/")),
   topic: id => http.get(url(id ? `topic/${id}/` : "topic/new/")),
   saveTopic: (id, form) => id ? http.put(url(`topic/${id}/`), form) : http.post(url("topic/new/"), form),
-  deleteTopic: id => http.delete(url(`topic/${id}/`)),
+  archiveTopic: id => http.delete(url(`topic/${id}/`)),
+  restoreTopic: id => http.post(url(`topic/${id}/restore/`)),
   task: id => http.get(url(`task/${id}/`)),
   newTask: topicId => http.get(url(`topic/${topicId}/task/new/`)),
   saveTask: (id, topicId, form) =>
     id ? http.put(url(`task/${id}/`), form) : http.post(url(`topic/${topicId}/task/new/`), form),
-  deleteTask: id => http.delete(url(`task/${id}/`)),
+  archiveTask: id => http.delete(url(`task/${id}/`)),
+  restoreTask: id => http.post(url(`task/${id}/restore/`)),
+  archive: () => http.get(url("archive/")),
 
   works: query => http.get(url("works/"), query),
   work: id => http.get(url(`work/${id}/`)),

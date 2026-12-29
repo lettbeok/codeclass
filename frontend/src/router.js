@@ -21,6 +21,7 @@ const routes = [
     { path: "class/:id(\\d+)/", name: "class", redirect: to => ({ name: "teacher", query: { class: to.params.id } }) },
     { path: "class/:id(\\d+)/pins/", name: "class_pins", component: teacher("PinsView") },
     { path: "topics/", name: "topics", component: teacher("TopicsView"), meta: { width: "narrow" } },
+    { path: "archive/", name: "archive", component: teacher("ArchiveView"), meta: { width: "narrow" } },
     { path: "topic/new/", name: "topic_new", component: teacher("TopicFormView"), meta: { width: "narrow" } },
     { path: "topic/:id(\\d+)/", name: "topic_edit", component: teacher("TopicFormView"), meta: { width: "narrow" } },
     { path: "topic/:topicId(\\d+)/task/new/", name: "task_new", component: teacher("TaskFormView"), meta: { width: "narrow" } },

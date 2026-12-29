@@ -24,7 +24,9 @@ def topic(request, pk):
     obj, student = find_topic(request, pk)
     if obj is None:
         return login_again()
-    tasks = obj.tasks.filter(is_published=True) if student else obj.tasks.all()
+    tasks = obj.tasks.filter(archived_at=None)
+    if student:
+        tasks = tasks.filter(is_published=True)
     return JsonResponse({
         "id": obj.id, "title": obj.title, "content": render_markdown(obj.content), "preview": student is None,
         "tasks": [serializers.task_row(t) for t in courses.attach_works(list(tasks), student)]})
@@ -50,6 +52,8 @@ def task(request, pk):
 @require_GET
 @student_required
 def scores(request):
+    student = get_student(request)
+    opened = set(courses.visible_tasks(student).values_list("pk", flat=True))
     return JsonResponse({"works": [
-        {**serializers.work_state(w), "id": w.id, "task": serializers.option(w.task), "topic": w.task.topic.title}
-        for w in work_selectors.scores_of(get_student(request))]})
+        {**serializers.work_state(w), "id": w.id, "can_open": w.task_id in opened, "task": serializers.option(w.task), "topic": w.task.topic.title}
+        for w in work_selectors.scores_of(student)]})

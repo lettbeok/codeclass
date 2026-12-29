@@ -1,0 +1,1 @@
+import{U as e}from"./index-DX4Q3hZ8.js";function t(){let t=e({}),n=e(``),r=e(!1),i=e(null);return{errors:t,error:n,busy:r,failure:i,send:async function(e){if(!r.value){r.value=!0,t.value={},n.value=``,i.value=null;try{await e()}catch(e){i.value=e,t.value=e.errors||{},n.value=t.value.__all__?.join(` `)||e.message}finally{r.value=!1}}}}}export{t};

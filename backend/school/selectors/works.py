@@ -28,9 +28,12 @@ def for_review(class_id=None, show_all=False):
 def gradebook(school_class):
     """Журнал класса: ученики (в поле cells лежат их работы) и задачи-столбцы."""
     students = list(school_class.students.all())
+    # Задача из архива остаётся в журнале, если кто-то в классе её сдал.
     tasks = list(Task.objects.filter(kind=Task.GRADED).filter(
         Q(topic__classes=None) | Q(topic__classes=school_class)
-    ).distinct().order_by("topic__order", "topic_id", "order", "id"))
+    ).filter(
+        Q(archived_at=None, topic__archived_at=None) | Q(works__in=submitted().filter(student__in=students))
+    ).select_related("topic").distinct().order_by("topic__order", "topic_id", "order", "id"))
     works = {(w.student_id, w.task_id): w for w in submitted().filter(student__in=students, task__in=tasks)}
     for student in students:
         student.cells = [works.get((student.id, task.id)) for task in tasks]

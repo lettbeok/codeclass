@@ -147,7 +147,7 @@ class CourseTests(SchoolTestCase):
         self.assertEqual((topic.classes.count(), topic.is_published), (0, False))
         self.assertIn("title", self.put_json(url, {**form, "title": ""}).json()["errors"])
         self.client.delete(url)
-        self.assertFalse(Topic.objects.filter(pk=pk).exists())
+        self.assertIsNotNone(Topic.objects.get(pk=pk).archived_at)
 
     def test_task_with_tests(self):
         new = f"/api/teacher/topic/{self.topic.pk}/task/new/"
@@ -165,7 +165,7 @@ class CourseTests(SchoolTestCase):
         self.assertEqual(self.put_json(url, form).status_code, 200)
         self.assertEqual(list(Task.objects.get(pk=pk).tests.values_list("stdin", "is_hidden")), [("2", True), ("3", False)])
         self.client.delete(url)
-        self.assertFalse(Task.objects.filter(pk=pk).exists())
+        self.assertIsNotNone(Task.objects.get(pk=pk).archived_at)
 
     def test_test_of_other_task_is_not_changed(self):
         url = f"/api/teacher/task/{self.practice.pk}/"
@@ -194,7 +194,7 @@ class ReviewTests(SchoolTestCase):
         self.assertEqual(self.listed(f"?class={self.cls_b.pk}"), [])
         self.assertEqual(self.get_json("/api/teacher/classes/")["classes"][0]["students"], 1)
         journal = self.get_json(f"/api/teacher/class/{self.cls_a.pk}/")
-        self.assertEqual(journal["students"][0]["works"], [{"id": self.work.pk, "score": 10, "checked": False}])
+        self.assertEqual(journal["students"][0]["works"], [{"id": self.work.pk, "score": 10, "max_score": 10, "checked": False}])
 
     def test_review(self):
         self.put_json(self.url, {"teacher_score": 7, "comment": "Хорошо"})

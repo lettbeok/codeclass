@@ -22,7 +22,7 @@ const { data, error, reload } = usePage(route => api.task(route.params.id), d =>
       <div>
         <section v-if="data.locked" class="card"><h2>Ваш результат</h2>
           <p v-if="data.work.score == null">Работа сдана. Балл поставит учитель.</p>
-          <template v-else><div class="score">{{ data.work.score }} из 10</div>
+          <template v-else><div class="score">{{ data.work.score }} из {{ data.work.max_score }}</div>
             <p class="muted">{{ data.work.checked ? "Проверено учителем" : "Предварительный балл, учитель может его изменить" }}</p></template>
           <p v-if="data.work.total">Пройдено тестов: {{ data.work.passed }} из {{ data.work.total }}</p>
           <template v-if="data.work.comment"><div class="label">Комментарий учителя</div><p class="criteria">{{ data.work.comment }}</p></template>

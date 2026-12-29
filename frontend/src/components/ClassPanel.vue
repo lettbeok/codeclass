@@ -68,10 +68,11 @@ const remove = () => sure(`Удалить класс ${data.value.name} вмес
       <div v-if="data.students.length" class="scroll"><table>
         <thead>
           <tr v-if="data.tasks.length"><td colspan="2"></td>
-            <th :colspan="data.tasks.length" class="num group">Работы на оценивание, балл из 10</th><td></td></tr>
-          <tr><th>Ученик</th><th>ПИН-код для входа</th><th v-for="t in data.tasks" :key="t.id" class="num">{{ t.name }}</th><td></td></tr></thead>
+            <th :colspan="data.tasks.length" class="num group">Работы на оценивание</th><td></td></tr>
+          <tr><th>Ученик</th><th>ПИН-код для входа</th><th v-for="t in data.tasks" :key="t.id" class="num">{{ t.name }}<br>
+            <span class="muted small-text">из {{ t.max_score }}{{ t.is_archived ? ", в архиве" : "" }}</span></th><td></td></tr></thead>
         <tbody><StudentRow v-for="s in data.students" :key="s.id" :student="s" :class-id="id" :classes="classes"
-                           :columns="data.tasks.length + 3" @changed="refresh" /></tbody></table></div>
+                           :tasks="data.tasks" :columns="data.tasks.length + 3" @changed="refresh" /></tbody></table></div>
     </section>
     <button type="button" class="btn danger small" :disabled="busy" @click="remove">Удалить класс {{ data.name }}</button>
   </template>

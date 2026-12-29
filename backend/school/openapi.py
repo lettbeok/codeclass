@@ -50,17 +50,17 @@ OUTPUTS = {
     "type": "object", "description": "Вывод программы на каждом тесте: {id теста: {out, error}}",
     "additionalProperties": obj(("out", "error"), out=STR, error=STR), "example": {"1": {"out": "5", "error": ""}}}
 OPTION = obj(id=INT, name=STR)
-WORK_STATE = obj(submitted_at=null(TIME), checked=BOOL, score=null(INT), passed=INT, total=INT, is_solved=BOOL,
+WORK_STATE = obj(submitted_at=null(TIME), checked=BOOL, score=null(INT), max_score=INT, passed=INT, total=INT, is_solved=BOOL,
                  comment=note(STR, "Пусто, пока учитель не проверил работу"))
 WORK_ROW = obj(id=INT, student=STR, school_class=STR, task=STR, is_graded=BOOL, submitted_at=null(TIME),
-               passed=INT, total=INT, score=null(INT), checked=BOOL)
+               passed=INT, total=INT, score=null(INT), max_score=INT, checked=BOOL)
 EVENT = obj(id=INT, kind=enum("copy", "cut", "paste", "tab", "window", "close"), kind_label=STR, started_at=TIME,
             is_away=BOOL, is_suspicious=note(BOOL, "Вставка текста не с этого сайта"), duration_text=STR,
             length=INT, from_site=BOOL, text=STR)
 TOPIC_FIELDS = dict(title=STR, order=INT, content=note(STR, "Теория в Markdown"),
                     classes=note(arr(INT), "Кому видна тема. Пустой список: всем"), is_published=BOOL)
 TASK_FIELDS = dict(title=STR, kind=enum("practice", "graded"), order=INT, statement=note(STR, "Условие в Markdown"),
-                   starter_code=STR, criteria=STR, is_published=BOOL)
+                   starter_code=STR, criteria=STR, max_score=note(INT, "", minimum=2, maximum=100), is_published=BOOL)
 TEST_FIELDS = dict(stdin=STR, expected=STR, is_hidden=BOOL)
 
 SCHEMAS = {
@@ -77,6 +77,8 @@ SCHEMAS = {
                       shown=note(BOOL, "false: тест скрытый, полей stdin, expected, out и error нет"),
                       stdin=STR, expected=STR, out=STR, error=STR),
     "WorkRow": WORK_ROW,
+    "Attempt": obj(number=INT, submitted_at=null(TIME), passed=INT, total=INT, score=null(INT), max_score=INT,
+                   checked=BOOL, comment=STR, code=STR),
     "Event": EVENT,
     "EventRow": extend(EVENT, student=STR, school_class=STR, place=STR, is_theory=BOOL),
     "EventSummary": obj(copies=INT, pastes=INT, outside=note(INT, "Вставки не с этого сайта"), aways=INT,
@@ -147,7 +149,8 @@ PATHS = {
         starter=STR, examples=arr(obj(stdin=STR, expected=STR)), tests=arr(obj(id=INT, stdin=STR, hidden=BOOL))),
         errors=[404])},
     "scores/": {"get": op(LEARN, "Баллы ученика", STUDENT, obj(
-        works=arr(extend(WORK_STATE, id=INT, task=ref("Option"), topic=STR))))},
+        works=arr(extend(WORK_STATE, id=INT, can_open=note(BOOL, "false: задача скрыта или в архиве"), task=ref("Option"),
+                         topic=STR))))},
     "task/{pk}/draft/": {"post": op(LEARN, "Сохранить черновик", STUDENT, obj(
         saved=note(BOOL, "false: задачу не открывали или работа уже сдана")), obj(code=CODE), errors=[404])},
     "task/{pk}/check/": {"post": op(
@@ -176,9 +179,10 @@ PATHS = {
         "get": op(CLASSES, "Классы", TEACHER, obj(classes=arr(extend(OPTION, students=note(INT, "Число учеников"))))),
         "post": op(CLASSES, "Создать класс", TEACHER, ref("Saved"), obj(name=note(STR, "", example="7А")), form=True)},
     "teacher/class/{pk}/": {
-        "get": op(CLASSES, "Журнал класса", TEACHER, extend(OPTION, tasks=arr(ref("Option")), students=arr(extend(
+        "get": op(CLASSES, "Журнал класса", TEACHER, extend(OPTION, tasks=arr(extend(
+            OPTION, max_score=INT, is_archived=BOOL)), students=arr(extend(
             OPTION, last_name=STR, first_name=STR, pin=STR, is_locked=BOOL,
-            works=note(arr(null(obj(id=INT, score=null(INT), checked=BOOL))), "В том же порядке, что tasks")))),
+            works=note(arr(null(obj(id=INT, score=null(INT), max_score=INT, checked=BOOL))), "В том же порядке, что tasks")))),
             errors=[404]),
         "delete": op(CLASSES, "Удалить класс вместе с учениками и работами", TEACHER, ref("Ok"), errors=[404])},
     "teacher/class/{pk}/students/": {"post": op(
@@ -198,7 +202,7 @@ PATHS = {
     "teacher/topic/{pk}/": {
         "get": op(COURSES, "Тема для редактирования", TEACHER, ref("TopicPage"), errors=[404]),
         "put": op(COURSES, "Сохранить тему", TEACHER, ref("Saved"), ref("TopicInput"), errors=[404], form=True),
-        "delete": op(COURSES, "Удалить тему вместе с задачами и работами", TEACHER, ref("Ok"), errors=[404])},
+        "delete": op(COURSES, "Убрать тему в архив вместе с задачами, работы остаются", TEACHER, ref("Ok"), errors=[404])},
     "teacher/topic/{topic_id}/task/new/": {
         "get": op(COURSES, "Пустая форма задачи", TEACHER, ref("TaskPage"), errors=[404]),
         "post": op(COURSES, "Создать задачу", TEACHER, ref("Saved"), ref("TaskInput"), errors=[404], form=True)},
@@ -206,7 +210,12 @@ PATHS = {
         "get": op(COURSES, "Задача для редактирования", TEACHER, ref("TaskPage"), errors=[404]),
         "put": op(COURSES, "Сохранить задачу и её тесты", TEACHER, ref("Saved"), ref("TaskInput"),
                   errors=[404], form=True),
-        "delete": op(COURSES, "Удалить задачу вместе с работами", TEACHER, ref("Ok"), errors=[404])},
+        "delete": op(COURSES, "Убрать задачу в архив, работы остаются", TEACHER, ref("Ok"), errors=[404])},
+    "teacher/archive/": {"get": op(COURSES, "Архив тем и задач", TEACHER, obj(
+        topics=arr(extend(OPTION, archived_at=TIME, tasks=note(INT, "Сколько задач вернётся вместе с темой"))),
+        tasks=arr(extend(OPTION, archived_at=TIME, topic=STR))))},
+    "teacher/topic/{pk}/restore/": {"post": op(COURSES, "Вернуть тему из архива", TEACHER, ref("Ok"), errors=[404])},
+    "teacher/task/{pk}/restore/": {"post": op(COURSES, "Вернуть задачу из архива", TEACHER, ref("Ok"), errors=[404])},
     "teacher/works/": {"get": op(REVIEW, "Сданные работы", TEACHER, obj(
         page=page(ref("WorkRow")), classes=arr(ref("Option"))),
         query=[CLASS_ID, ("show", note(enum("all"), "all: вместе с проверенными и упражнениями")), PAGE])},
@@ -214,9 +223,10 @@ PATHS = {
         "get": op(REVIEW, "Работа ученика", TEACHER, extend(
             WORK_ROW, topic=STR, opened_at=TIME, attempts=INT, statement=note(STR, "HTML"), criteria=STR,
             auto_score=null(INT), comment=STR, code=STR, tests=arr(obj(id=INT, stdin=STR)),
-            events=arr(ref("Event")), summary=ref("EventSummary")), errors=[404]),
+            events=arr(ref("Event")), summary=ref("EventSummary"),
+            history=note(arr(ref("Attempt")), "Последние 30 сдач, новые сверху")), errors=[404]),
         "put": op(REVIEW, "Поставить балл", TEACHER, ref("Ok"), obj(
-            ("comment",), teacher_score=note(INT, "", minimum=1, maximum=10), comment=STR),
+            ("comment",), teacher_score=note(INT, "От 1 до max_score работы", minimum=1), comment=STR),
             errors=[404, 409], form=True)},
     "teacher/work/{pk}/return/": {"post": op(REVIEW, "Вернуть работу ученику, баллы сбрасываются", TEACHER, ref("Ok"),
                                              errors=[404])},

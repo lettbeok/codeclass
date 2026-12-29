@@ -32,9 +32,9 @@ function toList(text) {
 }
 const save = () => send(async () => {
   await api.review(data.value.id, form.value);
-  toList(`Оценка сохранена: ${data.value.student}, ${form.value.teacher_score} из 10.`);
+  toList(`Оценка сохранена: ${data.value.student}, ${form.value.teacher_score} из ${data.value.max_score}.`);
 });
-const giveBack = () => sure("Вернуть работу ученику? Текущий балл будет стёрт, код останется.") && send(async () => {
+const giveBack = () => sure("Вернуть работу ученику? Код останется, а текущий балл сохранится в истории сдач.") && send(async () => {
   await api.returnWork(data.value.id);
   toList("Работа возвращена ученику, он может сдать её ещё раз.");
 });
@@ -75,10 +75,10 @@ const recheck = () => during(async () => {
         <section class="card theory" v-html="data.statement"></section>
         <section v-if="data.criteria" class="card"><h2>Критерии оценивания</h2><p class="criteria">{{ data.criteria }}</p></section>
         <form v-if="data.submitted_at && data.is_graded" class="card" @submit.prevent="save"><h2>Оценка учителя</h2>
-          <p>Автопроверка: <b>{{ auto.total ? `${auto.score} из 10, тестов пройдено ${auto.passed} из ${auto.total}` : "нет тестов" }}</b></p>
+          <p>Автопроверка: <b>{{ auto.total ? `${auto.score} из ${data.max_score}, тестов пройдено ${auto.passed} из ${auto.total}` : "нет тестов" }}</b></p>
           <ErrorBox :text="formError" />
-          <FormField v-slot="{ id }" label="Балл" help="От 1 до 10." :errors="errors.teacher_score">
-            <input :id="id" v-model="form.teacher_score" type="number" min="1" max="10" required></FormField>
+          <FormField v-slot="{ id }" label="Балл" :help="`От 1 до ${data.max_score}.`" :errors="errors.teacher_score">
+            <input :id="id" v-model="form.teacher_score" type="number" min="1" :max="data.max_score" required></FormField>
           <FormField v-slot="{ id }" label="Комментарий" help="Ученик увидит комментарий вместе с баллом." :errors="errors.comment">
             <textarea :id="id" v-model="form.comment" rows="4"></textarea></FormField>
           <div class="row between"><button class="btn" :disabled="saving">Сохранить оценку</button>
@@ -94,6 +94,13 @@ const recheck = () => during(async () => {
         <p class="muted" style="margin:.5rem 0 0">{{ note }}</p>
         <ProgramOutput :result="output" /><TestResults :results="results" /></section>
     </div>
+    <section v-if="data.history.length > 1 || (data.history.length && !data.submitted_at)" class="card"><h2>История сдач</h2>
+      <details v-for="a in data.history" :key="a.number" class="test">
+        <summary>Попытка {{ a.number }}, {{ dateTime(a.submitted_at) }}: тестов {{ a.passed }} из {{ a.total }}<template
+          v-if="data.is_graded && a.score != null">, балл {{ a.score }} из {{ a.max_score }}{{ a.checked ? " (учитель)" : " (автопроверка)" }}</template></summary>
+        <template v-if="a.comment"><div class="label">Комментарий учителя</div><p class="criteria">{{ a.comment }}</p></template>
+        <div class="label">Код</div><pre>{{ a.code || "(пусто)" }}</pre>
+      </details></section>
     <section class="card"><h2>Действия во время решения</h2><EventSummary :summary="data.summary" />
       <div v-if="data.events.length" class="scroll"><table>
         <thead><tr><th>Время</th><th>Действие</th><th>Длительность</th><th>Текст</th></tr></thead>

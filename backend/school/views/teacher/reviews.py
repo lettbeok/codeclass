@@ -43,7 +43,8 @@ def work(request, pk):
         "auto_score": obj.auto_score, "comment": obj.comment, "code": obj.code,
         "tests": [{"id": t.id, "stdin": t.stdin} for t in obj.task.tests.all()],
         "events": [serializers.event(e) for e in events.order_by("started_at")[:300]],
-        "summary": activity.summary(events)})
+        "summary": activity.summary(events),
+        "history": [serializers.attempt(a) for a in obj.history.all()[:30]]})
 
 
 @require_POST

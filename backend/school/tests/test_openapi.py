@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from school import openapi
 from school.models import Event, Work
+from school.services.works import submit
 
 from .base import SchoolTestCase
 
@@ -118,9 +119,16 @@ class OpenApiTests(SchoolTestCase):
         self.call("post", "teacher/work/{pk}/recheck/", {"outputs": self.outputs(self.graded, "1", "x")}, **ids)
         self.call("put", "teacher/work/{pk}/", {"teacher_score": 7, "comment": ""}, **ids)
         self.call("post", "teacher/work/{pk}/return/", **ids)
+        submit(self.student, self.graded, "1", {})
+        self.assertTrue(self.call("get", "teacher/work/{pk}/", **ids)["history"])
+        self.call("post", "teacher/work/{pk}/return/", **ids)
         self.call("put", "teacher/work/{pk}/", {"teacher_score": 7}, 409, **ids)
         self.call("get", "teacher/work/{pk}/", status=404, ids={"pk": 0})
-        self.call("delete", "teacher/task/{pk}/", **task)
+        for url, item in (("teacher/task/{pk}/", task), ("teacher/topic/{pk}/", topic)):
+            self.call("delete", url, **item)
+            archive = self.call("get", "teacher/archive/", **none)
+            self.assertEqual(len(archive["tasks"]) + len(archive["topics"]), 1)
+            self.call("post", url + "restore/", **item)
         self.call("post", "teacher/logout/", **none)
 
     def test_swagger_only_for_development(self):

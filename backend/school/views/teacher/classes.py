@@ -34,9 +34,11 @@ def school_class(request, pk):
     students, tasks = works.gradebook(obj)
 
     def cell(work):
-        return work and {"id": work.id, "score": work.score, "checked": bool(work.checked_at)}
+        return work and {"id": work.id, "score": work.score, "max_score": work.max_score, "checked": bool(work.checked_at)}
 
-    return JsonResponse({**serializers.option(obj), "tasks": [serializers.option(t) for t in tasks], "students": [
+    return JsonResponse({**serializers.option(obj), "tasks": [
+        {**serializers.option(t), "max_score": t.max_score, "is_archived": bool(t.archived_at or t.topic.archived_at)}
+        for t in tasks], "students": [
         {**serializers.option(s), "last_name": s.last_name, "first_name": s.first_name, "pin": s.pin, "is_locked": s.is_locked, "works": [cell(w) for w in s.cells]}
         for s in students]})
 

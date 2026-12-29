@@ -1,11 +1,29 @@
 """Учебные материалы: темы, задачи и тесты к ним."""
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 from .people import SchoolClass
 
 
-class Topic(models.Model):
+class Archivable(models.Model):
+    """Вместо удаления запись убирают в архив: работы и баллы учеников остаются."""
+    archived_at = models.DateTimeField("В архиве с", null=True, blank=True)
+
+    class Meta:
+        abstract = True
+
+    def archive(self):
+        self.archived_at = timezone.now()
+        self.save(update_fields=["archived_at"])
+
+    def restore(self):
+        self.archived_at = None
+        self.save(update_fields=["archived_at"])
+
+
+class Topic(Archivable):
     title = models.CharField("Название темы", max_length=150)
     order = models.PositiveIntegerField("Номер по порядку", default=1)
     content = models.TextField("Теория", blank=True)
@@ -20,11 +38,11 @@ class Topic(models.Model):
 
     @staticmethod
     def visible_to(student):
-        return Topic.objects.filter(is_published=True).filter(
+        return Topic.objects.filter(is_published=True, archived_at=None).filter(
             Q(classes=None) | Q(classes=student.school_class)).distinct()
 
 
-class Task(models.Model):
+class Task(Archivable):
     PRACTICE, GRADED = "practice", "graded"
     KINDS = [(PRACTICE, "Упражнение"), (GRADED, "На оценивание")]
 
@@ -35,6 +53,8 @@ class Task(models.Model):
     statement = models.TextField("Условие")
     starter_code = models.TextField("Начальный код", blank=True)
     criteria = models.TextField("Критерии оценивания", blank=True)
+    max_score = models.PositiveSmallIntegerField(
+        "Максимальный балл", default=10, validators=[MinValueValidator(2), MaxValueValidator(100)])
     is_published = models.BooleanField("Показывать ученикам", default=True)
 
     class Meta:

@@ -37,9 +37,9 @@ const save = () => send(async () => {
     router.replace({ name: "task_edit", params: { id } });
   }
 });
-const remove = () => sure("Удалить задачу вместе с работами учеников? Вернуть их будет нельзя.") && send(async () => {
-  await api.deleteTask(form.value.id);
-  sayNext("Задача удалена.");
+const toArchive = () => sure("Убрать задачу в архив? Ученики перестанут её видеть. Работы и баллы сохранятся.") && send(async () => {
+  await api.archiveTask(form.value.id);
+  sayNext("Задача убрана в архив.");
   router.push({ name: "topic_edit", params: { id: data.value.topic.id } });
 });
 </script>
@@ -55,8 +55,11 @@ const remove = () => sure("Удалить задачу вместе с рабо�
         <FormField v-slot="{ id }" label="Название" :errors="errors.title">
           <input :id="id" v-model="form.title" maxlength="150" required></FormField>
         <FormField v-slot="{ id }" label="Вид задания" :errors="errors.kind"
-                   help="Упражнение можно проверять сколько угодно раз. Работа на оценивание сдаётся один раз и получает балл от 1 до 10.">
+                   help="Упражнение можно проверять сколько угодно раз. Работа на оценивание сдаётся один раз и получает балл.">
           <select :id="id" v-model="form.kind"><option v-for="k in data.kinds" :key="k.id" :value="k.id">{{ k.name }}</option></select></FormField>
+        <FormField v-if="form.kind === 'graded'" v-slot="{ id }" label="Максимальный балл" :errors="errors.max_score"
+                   help="От 2 до 100. У уже сданных работ шкала не изменится.">
+          <input :id="id" v-model="form.max_score" type="number" min="2" max="100" required></FormField>
         <FormField v-slot="{ id }" label="Номер по порядку" :errors="errors.order">
           <input :id="id" v-model="form.order" type="number" min="0" required></FormField>
         <FormField v-slot="{ id }" label="Условие" :errors="errors.statement">
@@ -84,6 +87,6 @@ const remove = () => sure("Удалить задачу вместе с рабо�
       <ErrorBox :text="formError" />
       <button class="btn" :disabled="busy">Сохранить задачу</button>
     </form>
-    <button v-if="form.id" type="button" class="btn danger small" style="margin-top:2rem" :disabled="busy" @click="remove">Удалить задачу</button>
+    <button v-if="form.id" type="button" class="btn second small" style="margin-top:2rem" :disabled="busy" @click="toArchive">Убрать задачу в архив</button>
   </template>
 </template>

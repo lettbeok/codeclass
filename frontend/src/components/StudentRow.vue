@@ -5,7 +5,7 @@ import { teacher as api } from "@/api/teacher";
 import { sure } from "@/composables/confirm";
 import { useForm } from "@/composables/useForm";
 
-const props = defineProps({ student: Object, classId: Number, classes: Array, columns: Number });
+const props = defineProps({ student: Object, classId: Number, classes: Array, tasks: Array, columns: Number });
 const emit = defineEmits(["changed"]);     // текст сообщения
 const form = ref(null);                    // null: строка только показывает данные
 const { errors, error, busy, send } = useForm();
@@ -25,7 +25,10 @@ const remove = () => sure(`Удалить ученика (${props.student.name})
   await api.deleteStudent(props.student.id);
   emit("changed", "Ученик удалён.");
 });
-const workText = w => w.checked ? w.score : w.score == null ? "проверить" : `${w.score}, проверить`;
+/** Шкалу пишем, только если она не та, что сейчас у задачи (её меняли после сдачи). */
+const scoreText = (w, task) => w.max_score === task.max_score ? `${w.score}` : `${w.score} из ${w.max_score}`;
+const workText = (w, task) =>
+  w.checked ? scoreText(w, task) : w.score == null ? "проверить" : `${scoreText(w, task)}, проверить`;
 const messages = () => Object.values(errors.value).flat().join(" ") || error.value;
 </script>
 
@@ -34,7 +37,7 @@ const messages = () => Object.values(errors.value).flat().join(" ") || error.val
     <td>{{ student.name }}{{ " " }}<span v-if="student.is_locked" class="tag bad">Вход временно закрыт</span></td>
     <td class="mono">{{ student.pin }}</td>
     <td v-for="(w, i) in student.works" :key="i" class="num">
-      <RouterLink v-if="w" :to="{ name: 'work', params: { id: w.id } }" class="tag" :class="w.checked ? 'ok' : 'warn'">{{ workText(w) }}</RouterLink>
+      <RouterLink v-if="w" :to="{ name: 'work', params: { id: w.id } }" class="tag" :class="w.checked ? 'ok' : 'warn'">{{ workText(w, tasks[i]) }}</RouterLink>
       <span v-else class="muted small-text">не сдано</span></td>
     <td class="end"><button type="button" class="btn second small" :aria-label="`Изменить: ${student.name}`" @click="edit">Изменить</button></td>
   </tr>

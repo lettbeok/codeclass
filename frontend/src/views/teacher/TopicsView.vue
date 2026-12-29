@@ -7,7 +7,8 @@ const { data, error } = usePage(api.topics, "Темы и задачи");
 </script>
 
 <template>
-  <div class="head"><h1>Темы и задачи</h1><RouterLink class="btn" :to="{ name: 'topic_new' }">Добавить тему</RouterLink></div>
+  <div class="head"><h1>Темы и задачи</h1><div class="row"><RouterLink class="btn second" :to="{ name: 'archive' }">Архив</RouterLink>
+    <RouterLink class="btn" :to="{ name: 'topic_new' }">Добавить тему</RouterLink></div></div>
   <ErrorBox :text="error" />
   <template v-if="data">
     <section v-for="topic in data.topics" :key="topic.id" class="card">
